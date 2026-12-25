@@ -1,0 +1,1 @@
+{"name":"Legends Hub","short_name":"Legends","description":"Offline arcade sports games","start_url":"./","scope":"./","display":"standalone","background_color":"#E5A910","theme_color":"#E5A910","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-app.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
