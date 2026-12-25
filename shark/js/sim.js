@@ -33,7 +33,7 @@ SL.Match = class {
   home(p) { return [2.9, p.k ? 5.9 : 2.1]; }
   setup(jump) {
     const s = this.serving; this.phase = 'serve'; this.tm = 0; this.sv = null; this.charge = undefined; this.touch = [0, 0]; this.last = null; this.n = null; this.fl = null; this.pressT = null; this.kind = null; this.rally = 0; this.server = this.p[s * 2 + this.srvN[s] % 2];
-    for (const p of this.p) { this.go(p, ...(p === this.server ? [-.75, s ? 4.45 : 3.55] : this.home(p))); if (p.t === s && p !== this.server) p.tx = this.W(s, 4.6, 0)[0]; if (jump) { p.x = p.tx; p.y = p.ty; p.vx = p.vy = 0; } p.j = null; p.z = 0; p.pose = 'idle'; p.pt = 0; p.down = 0; p.vmax = 0; p.cele = null; p.slide = 0; p.stam = Math.min(100, p.stam + 3); }
+    for (const p of this.p) { this.go(p, ...(p === this.server ? [-1.2, 3.85] : this.home(p))); if (p.t === s && p !== this.server) p.tx = this.W(s, 4.6, 0)[0]; if (jump) { p.x = p.tx; p.y = p.ty; p.vx = p.vy = 0; } p.j = null; p.z = 0; p.pose = 'idle'; p.pt = 0; p.down = 0; p.vmax = 0; p.cele = null; p.slide = 0; p.stam = Math.min(100, p.stam + 3); }
     this.b.live = false; this.ctl = this.lock !== undefined ? this.lock : s === 0 ? this.server.i : 0; this.ev('ready', { t: s });
   }
   // ball flight from where it is to a point in T seconds, under gravity. A ball that must cross the net gets the time it needs to clear it
@@ -137,7 +137,9 @@ SL.Match = class {
   serve(dt, inp) {
     const p = this.server, b = this.b, me = this.mine(p); [b.x, b.y] = this.W(p.t, -.25, 4); b.z = .28; b.live = true; b.spin = 0;   // the ball waits on a little mound of sand
     if (!this.sv) { if (me) { if (this.charge === undefined && (inp.a || inp.hold)) this.charge = 0; if (this.charge !== undefined) { this.charge += dt / .95; if (!inp.hold || this.charge > 1.12) { this.sv = { pow: this.charge, t: 0, over: this.charge > 1.02 }; this.charge = undefined; } } else if (this.tm > 9) this.sv = { pow: .55, t: 0 }; } else if (this.tm > (this.human ? 1.15 : .1)) this.sv = { pow: .7, t: 0 }; if (this.sv) { this.ev('whistle'); this.svi = { mx: inp.mx, my: inp.my }; } return; }
-    this.sv.t += dt; if (Math.abs(inp.mx) + Math.abs(inp.my) > .3) this.svi = { mx: inp.mx, my: inp.my }; if (this.sv.t > .22) { const s = this.sv; this.phase = 'rally'; this.sv = null; this.serveHit(p, s.pow, this.svi, s.over); this.go(p, ...this.home(p), .4); }
+    // he only kicks from behind the ball, facing the net: gets to his mark first, then steps into it
+    if (!this.sv.go) { this.sv.w = (this.sv.w || 0) + dt; if ((D(p.x - p.tx, p.y - p.ty) < .16 && p.sp < 1.2) || this.sv.w > 2.4) { this.sv.go = true; this.go(p, -.66, 3.9); } else return; }
+    this.sv.t += dt; if (Math.abs(inp.mx) + Math.abs(inp.my) > .3) this.svi = { mx: inp.mx, my: inp.my }; if (this.sv.t > .26) { p.face = p.t ? -1 : 1; const s = this.sv; this.phase = 'rally'; this.sv = null; this.serveHit(p, s.pow, this.svi, s.over); this.go(p, ...this.home(p), .4); }
   }
   play(dt, inp) {
     const f = this.fl, n = this.n, b = this.b, mw = this.mine(n.who), late = n.type === 'att' && mw ? .1 : 0; f.t += dt; [b.x, b.y, b.z] = this.at(Math.min(f.t, f.T + late)); b.spin += dt * (f.fast ? 14 : 6); const L = f.T - f.t, act = inp.head ? 'head' : inp.drop ? 'drop' : inp.a ? 'shark' : null;
@@ -152,7 +154,7 @@ SL.Match = class {
     for (const p of this.p) {
       if (p.down > 0) { p.down -= dt; if (p.down <= 0) { p.vmax = 0; p.pt = 0; } } if (p.pt > 0) p.pt -= dt;
       if (p.j) { const j = p.j; j.t += dt; if (j.t > j.dur) { p.j = null; p.z = 0; p.pt = 0; p.an = null; } else { const u = j.t / j.dur; p.z = j.h * 4 * u * (1 - u); if (p.pt <= 0) p.pose = u < .12 || u > .92 ? 'load' : 'jump'; } }
-      const busy = p.down > 0, C = this.phase === 'point' ? p.cele : null, v = this.phase === 'rally' ? this.v(p) : C && !C.lose ? 4.8 : 3.1; let wx = 0, wy = 0;
+      const busy = p.down > 0, C = this.phase === 'point' ? p.cele : null, v = this.phase === 'rally' ? this.v(p) : C && !C.lose ? 4.8 : this.phase === 'serve' && p === this.server ? 6.2 : 3.1; let wx = 0, wy = 0;
       const free = p === c && this.human && this.phase === 'rally' && mv > .2 && !busy && n && !p.runup && ((n.type === 'rec' && n.who === p) || (n.t === 1 && n.type !== 'rec') || (this.lock !== undefined && n.who !== p)), dx = p.tx - p.x, dy = p.ty - p.y, l = D(dx, dy) || 1e-6;
       const go = Math.min(v, Math.sqrt(2 * 24 * l), l / dt);   // brakes in time to stop on the spot
       if (free) { wx = inp.mx / Math.max(1, mv) * v; wy = inp.my / Math.max(1, mv) * v; if (n.who === p && this.o.auto !== false) { wx = wx * .45 + dx / l * go * .65; wy = wy * .45 + dy / l * go * .65; } }
@@ -162,7 +164,7 @@ SL.Match = class {
       else { const ex = wx - p.vx, ey = wy - p.vy, e = D(ex, ey), a = (p.z > .05 && !p.runup ? 6 : p.runup || p.vmax ? 60 : D(wx, wy) < D(p.vx, p.vy) ? 38 : 27) * dt, q = e > a ? a / e : 1; p.vx += ex * q; p.vy += ey * q; }
       const x0 = p.x, y0 = p.y; p.x += p.vx * dt; p.y = cl(p.y + p.vy * dt, -2, 10); p.x = p.t ? cl(p.x, 8.3, 19) : cl(p.x, -3, 7.7); p.sp = D(p.x - x0, p.y - y0) / dt; if (!p.j) p.z = 0;
       // short moves are side steps with the eyes on the ball, long ones are a sprint
-      p.mvt = p.sp > 1 ? (p.mvt || 0) + dt : 0; if (p.sp < .7) p.sprint = false; else if (p.runup || this.phase !== 'rally' || (free && n.who !== p ? p.mvt > .4 : l > 2.1)) p.sprint = true;
+      p.mvt = p.sp > 1 ? (p.mvt || 0) + dt : 0; if (p.sp < .7) p.sprint = false; else if (p.runup || this.phase !== 'rally' || (free && n.who !== p ? p.mvt > .4 : l > 2.1)) p.sprint = true; if (this.phase === 'serve' && p === this.server && l < 1) p.sprint = false;
       if (C && !busy && !p.j) { C.t += dt; if (!C.at && ((l < .12 && C.t > .3) || C.t > 1.15) && !(C.kind === 'knees')) C.at = 1e-6; if (C.kind === 'knees' && !C.at && (l < .9 || C.t > .75)) { C.at = 1e-6; p.slide = 1.1; this.ev('slide', { p }); } if (C.at) C.at += dt; }
       if (p.pt <= 0 && !busy && !p.j) { p.an = null; const cel = C && C.at > 0; p.pose = cel ? C.kind : p.sp > 1.1 ? 'run' : this.phase === 'serve' || C ? 'idle' : 'ready'; const m = this.mate(p); p.face = cel && /five|hug/.test(C.kind) ? (m.x > p.x ? 1 : -1) : cel && C.kind === 'knees' ? (p.vx < 0 ? -1 : 1) : p.sprint && p.sp > .9 && Math.abs(p.vx) > Math.abs(p.vy) * .4 ? (p.vx > 0 ? 1 : -1) : p.sprint && p.sp > .9 ? p.face : p.t ? -1 : 1; }
     }

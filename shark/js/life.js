@@ -10,7 +10,7 @@ Object.assign(V,{
   if(p.j){const fire=m.fire[p.t]>0,k=ral&&n&&n.who===p&&n.type==='att'?(m.mine(p)?(m.pressT!==null?m.kind:null):m.plan):null,q=k==='shark'?(fire?'bike':'shark'):k==='drop'?'shark':'head';if(ral&&n&&n.type==='att'&&n.who===p&&k&&L<.3)return L<.11?[q,24]:[q+'P',16];return p.j.t<.07?['load',26]:['jump',13]}
   if(a.sq>0)return['land',26];
   if(ral&&n&&n.who===p&&p.sp<4.6){if(n.type==='rec'&&!n.leave&&L<.34)return[(m.fl.z1>1.1?'chest':'thigh')+(L<.09?'':'P'),L<.09?24:12];if(n.type==='set'&&L<.36)return[L<.1?'set':'setP',L<.1?22:13];if(n.type==='att'&&p.runup&&L<.42)return['load',14]}
-  if(m.phase==='serve'&&m.server===p&&m.sv)return['servP',16];
+  if(m.phase==='serve'&&m.server===p&&m.sv&&m.sv.go)return['servP',16];
   if(C&&C.at>0){if(C.kind==='dance')return['dance',14];if(C.kind==='five')return[C.at<.34?'five':C.at<.5?'pump':'win',C.at<.5?17:9];return[C.kind==='pump'?(C.at%.8<.4?'pump':'point'):C.kind,11]}
   if(p.sp>.55)return['go',18];
   if(a.brush>0&&!(ral&&n&&n.who===p))return['brush',10];
