@@ -62,8 +62,8 @@ class Match {
     this.p.forEach((p) => { if (p.bin) return; p.st = 'up'; p.vx = p.vy = 0; p.tx = p.x; p.ty = p.y; p.tm = 0; p.wind = 0; p.face = this.dir(p.t); }); kk.x = kk.tx = this.wx(t, 40.5); kk.y = kk.ty = MID + 1.6;   // the kicker walks back from the tee, then runs in
     Object.assign(this.ball, { x: 50, y: MID, z: 0 }); this.pick();
     this.wait('kickoff', first ? 2.6 : 2, () => {
-      kk.anim = 'kick'; kk.animT = .42; kk.wind = 0; this.ev('kick', { big: 1 }); const D = 32 + this.r() * 9, T = 1.75;
-      Object.assign(this.ball, { mode: 'air', vx: d * D / T, vy: (this.r() - .5) * 24 / T, vz: G * T / 2, z: .1, kt: t, kx: 50, by: null, bounced: 0, ko: 1 });
+      kk.anim = 'kick'; kk.animT = .42; kk.wind = 0; this.ev('kick', { big: 1 }); const D = 32 + this.r() * 9, T = 2.2;
+      Object.assign(this.ball, { mode: 'air', vx: d * D / T, vy: (this.r() - .5) * 24 / T, vz: G * T / 2, z: .1, kt: t, kx: 50, by: null, bounced: 0, ko: 1, up: this.tall(D, T) });
       this.team(t).forEach((p) => p.off = 0); this.phase = 'live'; this.landing();
     });
   }
@@ -125,13 +125,15 @@ class Match {
     b.c = null; b.safe = false; b.mode = 'pass'; b.from = p; b.to = q; b.sx = p.x; b.sy = p.y; b.pt = 0; b.pd = .1 + d / (long ? 34 : 31); b.long = long && d > 13; b.tried = {}; this.passes++; p.anim = 'pass'; p.animT = .28; this.ev('pass'); if (p.t === 0) this.take(q.id); return true;
   }
   // open play has two kicks: a grubber along the ground, and a high ball that hangs while everybody runs under it
-  hang(p, D) { return 2 + D / 75 + (this.att(p, 'kic') - 75) / 110; }
+  // the height on screen is drawn taller than the flight time alone would give (up), so the ball soars without giving everybody time to get under it
+  tall(D, T) { return (17 + D * .19) / (G * T * T / 8); }
+  hang(p, D) { return 1.55 + D / 36 + (this.att(p, 'kic') - 75) / 110; }
   kick(p, power, ay = 0, kind, len) {
     const b = this.ball, d = this.dir(p.t), k = this.att(p, 'kic'); kind = kind || (power < .28 ? 'grub' : 'bomb'); p.anim = 'kick'; p.animT = .4;
     Object.assign(b, { c: null, mode: 'air', x: p.x + d, y: p.y, kt: p.t, kx: p.x, by: p, bounced: 0, ko: 0, kind, at: this.t });
     const err = (this.r() - .5) * (100 - k) * .09;
-    if (kind === 'grub') { const v = 17 + power * 14; b.vx = d * v; b.vy = ay * 9 + err; b.vz = 2; b.z = .2; b.bounced = 1; }
-    else { const D = len || (12 + power * 29) * (.72 + k / 320), T = this.hang(p, D); b.vx = d * D / T; b.vy = ay * 15 / T + err; b.vz = G * T / 2; b.z = .4; }
+    if (kind === 'grub') { const v = 17 + power * 14; b.vx = d * v; b.vy = ay * 9 + err; b.vz = 2; b.z = .2; b.bounced = 1; b.up = 1; }
+    else { const D = len || (12 + power * 29) * (.72 + k / 320), T = this.hang(p, D); b.vx = d * D / T; b.vy = ay * 15 / T + err; b.vz = G * T / 2; b.z = .4; b.up = this.tall(D, T); }
     const f = this.fx(p.t, p.x); this.team(p.t).forEach((q) => q.off = this.fx(p.t, q.x) > f + 1 ? 1.6 : 0); this.ev('kick', { big: power > .5 ? 1 : 0 }); this.landing(); if (p.t === 0) this.take(p.id); else this.underIt(p);
   }
   // hold KICK: the stick moves a landing target, letting go kicks there. Time slows while aiming, for a limited time per run.
@@ -141,10 +143,10 @@ class Match {
     const R = this.aimRange(p); if (!this.aim) this.aim = { dx: Math.min(24, R), dy: 0, t: this.aimUsed || 0 };
     const a = this.aim; a.t += dt; this.aimUsed = a.t; a.dx = cl(a.dx + (inp.mx || 0) * 36 * dt, 6, Math.min(R, LEN + GOAL - 1 - p.x)); a.dy += (inp.my || 0) * 30 * dt; a.dy = cl(p.y + a.dy, .8, WID - .8) - p.y; a.grub = false;
   }
-  arc(p, a) { const T = this.hang(p, a.dx); return { T, h: a.grub ? 0 : G * T / 2 }; }
+  arc(p, a) { const T = this.hang(p, a.dx); return { T, h: a.grub ? 0 : G * T / 2, up: this.tall(a.dx, T) }; }
   kickTo(p, a) {
-    const b = this.ball, k = this.att(p, 'kic'), { T, h } = this.arc(p, a), e = () => (this.r() - .5) * (100 - k) * .13; this.kick(p, .8, 0, 'bomb');
-    b.vx = (a.dx - 1 + e()) / T; b.vy = (a.dy + e()) / T; b.vz = h; this.landing(); this.take(p.id);
+    const b = this.ball, k = this.att(p, 'kic'), { T, h, up } = this.arc(p, a), e = () => (this.r() - .5) * (100 - k) * .13; this.kick(p, .8, 0, 'bomb');
+    b.vx = (a.dx - 1 + e()) / T; b.vy = (a.dy + e()) / T; b.vz = h; b.up = up; this.landing(); this.take(p.id);
   }
   // ---- catching a high ball. The man nearest to where it comes down runs under it by himself; the player only has to press CATCH in time.
   // win = seconds before it arrives that count as on time: shorter against a good kicker, longer with good hands
@@ -197,6 +199,13 @@ class Match {
     d.st = 'miss'; d.tm = kind === 'wrap' ? 1.3 : 1.5; d.vx = c.vx * .25; d.vy = (d.y - c.y) * 2; d.kn = c.fend > 0 ? 1 : 0; c.beat++; c.slowT = c.fend > 0 || c.step > 0 ? .05 : .15; this.form(c, 1); this.form(d, -1); this.boost(c.t, 9); this.ev('beat', { p: c, d, fend: c.fend > 0 });
     
   }
+  // ankle tap: a chasing man who cannot catch the runner throws himself at his heels. It works or he is left on the grass
+  behind(d, c, R) { const g = (c.x - d.x) * this.dir(c.t), l = Math.hypot(c.x - d.x, c.y - d.y); return g > .5 && l > 1.2 && l < R && Math.abs(c.y - d.y) < g * 1.2 + .4 && c.vx * this.dir(c.t) > 4; }
+  tap(d, c, base) {
+    d.cd = 2.2; const p = base + (this.att(d, 'tac') - this.att(c, 'agi')) / 160 - (Math.hypot(c.x - d.x, c.y - d.y) - 1.8) * .12 - (c.step > 0 ? .25 : 0);
+    if (this.r() < cl(p, .12, .88)) return this.made(d, c, false, 'tap');
+    d.st = 'miss'; d.tm = 1.2; d.kn = 0; d.vx = this.dir(c.t) * 9; d.vy = (c.y - d.y) * 2; c.slowT = .12; this.ev('whiff');
+  }
   made(d, c, big, kind) {
     const dr = this.dir(c.t), f = this.fx(c.t, c.x), b = this.ball; if (this.phase !== 'live') return;
     d.s.tk++; this.stat[d.t].tackles++; d.stam -= 2.5; c.stam -= big ? 6 : 3; this.form(d, big ? 1.5 : .3); this.boost(d.t, big ? 16 : 3);
@@ -216,7 +225,7 @@ class Match {
   }
   // how it looks: low at the ankles, over the top, or a strong runner who drags his man a couple of metres
   style(d, c, big, kind) {
-    d.tl = c.tl = ''; if (big) return; const dr = this.dir(c.t), f = this.fx(c.t, c.x), beh = (d.x - c.x) * dr < -.3, pow = (this.att(c, 'str') - this.att(d, 'str')) / 90;
+    d.tl = c.tl = ''; if (big) return; const dr = this.dir(c.t), f = this.fx(c.t, c.x); if (kind === 'tap') { d.tl = c.tl = 'tap'; c.vx = dr * (f > 93 ? 2 : 6); d.x = c.x - dr * 1.9; d.y = lerp(d.y, c.y, .8); d.vx = dr * 5; d.face = dr; d.tm = 1; this.ev('msg', { text: 'ANKLE TAP!' }); return; } const beh = (d.x - c.x) * dr < -.3, pow = (this.att(c, 'str') - this.att(d, 'str')) / 90;
     if (f < 95 && f > 2 && this.r() < (beh ? .5 : .16) + pow) { d.tl = c.tl = 'drag'; c.vx = dr * 8; d.vx = dr * 7.6; d.x = c.x - dr * 1.1; d.y = c.y + .15; d.face = dr; d.tm = 1; c.s.m += 1.5; } else if (kind === 'dive' || this.r() < .22) d.tl = c.tl = 'ankle'; else if (this.r() < .4) d.tl = 'over';
   }
   // a big hit that goes high: penalty, and often ten minutes off. Ten of eighty minutes becomes an eighth of this match
@@ -350,7 +359,7 @@ class Match {
       if (i.sw) { this.pick(p.id); return; }
       const d = Math.hypot(c.x - p.x, c.y - p.y);
       if (p.st === 'up' && p.cd <= 0 && (i.special || i.hit)) {
-        const kind = i.hit ? 'hit' : 'dive', reach = i.hit ? 2 : 2.7;
+        if (this.behind(p, c, 3.4)) return this.tap(p, c, .7); const kind = i.hit ? 'hit' : 'dive', reach = i.hit ? 2 : 2.7;
         if (d < reach) { p.x = lerp(p.x, c.x, .6); p.y = lerp(p.y, c.y, .6); this.tackle(p, c, kind); }
         else { p.st = 'miss'; p.tm = .7; p.vx = (c.x - p.x) / d * 9; p.vy = (c.y - p.y) / d * 9; p.cd = 1; this.ev('whiff'); }
       }
@@ -380,7 +389,7 @@ class Match {
     this.liveT = (this.liveT || 0) + dt;
     if (b.mode === 'air') {
       const T = Math.max(.1, b.z > .1 ? (b.vz + Math.sqrt(Math.max(0, b.vz * b.vz + 2 * G * b.z))) / G : .35), gx = b.bounced && b.z < .6 ? b.x + b.vx * .35 : b.x + b.vx * T, gy = b.bounced && b.z < .6 ? b.y + b.vy * .35 : b.y + b.vy * T;
-      for (const t of [0, 1]) { const s = this.team(t).filter((p) => p.st === 'up' && p.off <= 0).sort((p, q) => Math.hypot(p.x - gx, p.y - gy) - Math.hypot(q.x - gx, q.y - gy)); s.forEach((p, k) => { p.sf = 1; if (k < (t === b.kt ? 3 : 1)) { p.tx = gx - (t === b.kt && k ? this.dir(t) * 2 * k : 0); p.ty = gy + (k ? (k === 1 ? -3 : 3) : 0); } else { p.sf = .8; p.tx = gx - this.dir(t) * (6 + k * 1.5); p.ty = p.lane || p.y; } }); }
+      for (const t of [0, 1]) { const s = this.team(t).filter((p) => p.st === 'up' && p.off <= 0).sort((p, q) => Math.hypot(p.x - gx, p.y - gy) - Math.hypot(q.x - gx, q.y - gy)); const high = (b.ko || b.kind === 'bomb') && !b.bounced; s.forEach((p, k) => { p.sf = high && b.ko && t === b.kt ? .8 : 1; if (high && k) { const back = t === b.kt ? 7 + (k > 2 ? 2 : 0) : 5 + k * 1.4; p.sf = t === b.kt ? .78 : .8; p.tx = gx - this.dir(t) * back; p.ty = k === 1 ? lerp(p.lane || p.y, gy, .6) : p.lane || p.y; } else if (k < (t === b.kt ? 3 : 1)) { p.tx = gx - (t === b.kt && k ? this.dir(t) * 2 * k : 0); p.ty = gy + (k ? (k === 1 ? -3 : 3) : 0); } else { p.sf = .8; p.tx = gx - this.dir(t) * (6 + k * 1.5); p.ty = p.lane || p.y; } }); }
       if (this.cat) { const p = this.cat.p; p.tx = gx; p.ty = gy; p.sf = 1.2; }
       return;
     }
@@ -398,7 +407,7 @@ class Match {
       if (k < 1 || g < 0 || dist < 3.2 || (k < 2 && this.liveT > (this.human && D === 1 ? this.diff.two : 1.4))) { const l = cl(dist / 13, 0, .9); p.tx = c.x + c.vx * l + (g > 0 ? 0 : d * .6); p.ty = c.y + c.vy * l; p.sf = g < 0 ? .95 : .97; }
       else if (p.i === 0) { p.tx = this.wx(A, Math.min(cf + (cf > 80 ? 7 : 15), 101)); p.ty = lerp(p.y, c.y, .85); p.sf = .9; }
       else { const ty = lerp(p.lane, c.y, .3); p.tx = this.wx(A, Math.min(cf + 3.2 + Math.abs(ty - c.y) * .16, 100.5)); p.ty = ty; p.sf = (this.tk === 6 ? .8 : 1) * (this.human && D === 1 ? this.diff.line : this.human ? .45 : .5); }
-      if (hold) return; if (p.t === 1 && this.human && dist < 2.6 && dist > 1.2 && p.cd <= 0 && g > -.5 && this.r() < dt * .7 * this.diff.skill) { this.aiEvade(c); this.tackle(p, c, this.r() < .5 ? 'hit' : 'dive'); }
+      if (hold) return; if (g < 0 && p.cd <= 0 && !(this.human && p.id === this.ctl && p.t === 0) && this.behind(p, c, 2.8) && this.r() < dt * (p.t === 1 && this.human ? .8 * this.diff.skill : 1)) return this.tap(p, c, .5); if (this.phase !== 'live') return; if (p.t === 1 && this.human && dist < 2.6 && dist > 1.2 && p.cd <= 0 && g > -.5 && this.r() < dt * .7 * this.diff.skill) { this.aiEvade(c); this.tackle(p, c, this.r() < .5 ? 'hit' : 'dive'); }
       else if ((!this.human || p.t === 0) && dist < 2.4 && dist > 1.2 && p.cd <= 0 && p.id !== this.ctl && g > -.5 && this.r() < dt * .55) { this.aiEvade(c); this.tackle(p, c, this.r() < .4 ? 'hit' : 'dive'); }
     });
   }

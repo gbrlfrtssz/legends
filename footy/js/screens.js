@@ -24,51 +24,33 @@ document.body.insertAdjacentHTML('afterbegin', `<div id="stage">
 </g>
 <path d="M92 -6 L22 396" stroke="#111" stroke-width="6" fill="none"></path>
 <g class="pa"><g class="bob">
+<g class="fend"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M206 330 L112 282 L122 178" stroke="#111" stroke-width="80"/><path d="M206 330 L112 282 L122 178" stroke="#A8683F" stroke-width="68"/></g>
+<g transform="translate(-60 0)"><g transform="matrix(-1.12 0 0 1.12 646 50)"><g stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#A8683F"><path d="M372 128 Q366 74 380 64 L446 60 Q458 66 456 122 Q440 146 404 146 Q380 144 372 128 Z"></path><path d="M396 64 L398 98 M416 62 L418 98 M436 62 L437 98" fill="none"></path><path d="M368 104 Q362 90 380 88 L424 96 Q436 102 428 114 L386 120 Q372 118 368 104 Z"></path></g></g></g>
+<g fill="none"><path d="M86 214 L160 220" stroke="#111" stroke-width="28"/><path d="M89 214 L157 220" stroke="#fff" stroke-width="16"/></g></g>
 <g stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M236 110 C226 34 366 28 364 110 L378 206 C382 236 360 242 350 224 L248 224 C236 244 214 234 220 206 Z" fill="#6B3A1C"></path>
-<path d="M166 396 C164 322 172 276 220 250 L268 232 L330 232 L380 250 C432 274 446 322 450 396 Z" fill="#1E56B0"></path>
-<path d="M205 260 L300 334 L396 260 L424 290 L300 384 L180 290 Z" fill="#fff" stroke-width="5"></path>
-<path d="M266 190 L266 236 Q300 268 332 236 L332 190 Z" fill="#D98F5F"></path>
-<ellipse cx="248" cy="144" rx="13" ry="18" fill="#E9A878"></ellipse>
-<ellipse cx="352" cy="144" rx="13" ry="18" fill="#E9A878"></ellipse>
-<path d="M250 112 C248 62 350 60 350 112 L348 166 C344 202 320 218 300 218 C278 218 256 202 252 166 Z" fill="#F0B283"></path>
-<path d="M246 122 C236 62 280 40 306 44 C352 48 366 88 354 124 C346 104 322 98 298 102 C278 106 262 100 256 126 Z" fill="#8A4B24"></path>
-<path d="M249 118 C280 108 322 108 351 118 L351 134 C322 124 280 124 249 134 Z" fill="#fff" stroke-width="5"></path>
+<path d="M150 400 C146 318 162 274 214 250 L262 232 L338 232 L388 250 C444 274 458 322 460 400 Z" fill="#1E56B0"/>
+<path d="M196 262 L300 340 L404 262 L432 294 L300 392 L170 294 Z" fill="#fff" stroke-width="5"/>
+<path d="M256 192 L252 240 Q300 276 348 240 L344 192 Z" fill="#8A5230"/>
+<path d="M243 118 C236 52 364 50 357 118 L354 172 C350 206 324 226 300 226 C276 226 250 206 246 172 Z" fill="#A8683F"/>
+<path d="M246 156 C250 172 262 178 276 176 Q300 166 324 176 C338 178 350 172 354 156 L352 186 C346 222 322 240 300 240 C278 240 254 222 248 186 Z" fill="#17131A"/>
+<path d="M238 128 C226 60 262 32 300 32 C338 32 374 60 362 128 L358 176 L342 170 L346 112 Q300 92 254 112 L258 170 L242 176 Z" fill="#D8352A"/>
+<path d="M264 44 Q258 76 262 106 M300 34 V98 M336 44 Q342 76 338 106" fill="none" stroke-width="5"/>
+<ellipse cx="243" cy="146" rx="15" ry="21" fill="#D8352A"/><ellipse cx="357" cy="146" rx="15" ry="21" fill="#D8352A"/><path d="M243 138V154M357 138V154" fill="none" stroke-width="5"/>
 </g>
-<path d="M270 60 Q300 50 330 66" fill="none" stroke="#B66B38" stroke-width="6" stroke-linecap="round"></path>
+<path d="M274 48 Q270 60 271 74" fill="none" stroke="#F58A7C" stroke-width="7" stroke-linecap="round"/>
 <g stroke="#111" stroke-linecap="round" stroke-linejoin="round">
-<g class="eye"><ellipse cx="279" cy="153" rx="12" ry="10" fill="#fff" stroke-width="4"></ellipse>
-<ellipse cx="322" cy="153" rx="12" ry="10" fill="#fff" stroke-width="4"></ellipse>
-<circle cx="276" cy="154" r="4" fill="#111" stroke="none"></circle>
-<circle cx="318" cy="154" r="4" fill="#111" stroke="none"></circle></g>
-<path d="M263 140 L292 148 M338 140 L310 148" fill="none" stroke-width="8"></path>
-<path d="M300 158 L293 174 L305 176" fill="none" stroke-width="4"></path>
-<path d="M276 186 Q300 180 326 186 L320 202 Q300 208 282 202 Z" fill="#fff" stroke-width="4.5"></path>
-<path d="M291 184 L292 204 M303 183 L303 205 M314 184 L312 204 M279 194 L323 194" fill="none" stroke-width="2.5"></path>
-</g>
-<g class="fend"><g fill="none" stroke-linecap="round">
-<path d="M196 300 L116 244" stroke="#111" stroke-width="72"></path>
-<path d="M196 300 L116 244" stroke="#F0B283" stroke-width="60"></path>
-<path d="M214 310 L184 290" stroke="#111" stroke-width="92"></path>
-<path d="M214 310 L184 290" stroke="#1E56B0" stroke-width="80"></path>
-<path d="M146 226 L108 276" stroke="#111" stroke-width="14"></path>
-<path d="M146 226 L108 276" stroke="#fff" stroke-width="7"></path>
-<path d="M88 190 L46 116 M94 184 L82 92 M106 184 L122 96 M116 192 L156 124 M110 214 L170 196" stroke="#111" stroke-width="40"></path>
-<circle cx="98" cy="204" r="48" fill="#F0B283" stroke="#111" stroke-width="6"></circle>
-<path d="M88 190 L46 116 M94 184 L82 92 M106 184 L122 96 M116 192 L156 124 M110 214 L170 196" stroke="#F0B283" stroke-width="28"></path>
-<circle cx="98" cy="204" r="42" fill="#F0B283"></circle>
-<path d="M70 196 Q100 176 128 200 M72 216 Q94 200 106 240" stroke="#C77D4C" stroke-width="5"></path>
-</g></g>
-<g stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<g class="eye"><ellipse cx="279" cy="144" rx="12" ry="10" fill="#fff" stroke-width="4"/><ellipse cx="322" cy="144" rx="12" ry="10" fill="#fff" stroke-width="4"/><circle cx="277" cy="145" r="4" fill="#111" stroke="none"/><circle cx="319" cy="145" r="4" fill="#111" stroke="none"/></g>
+<path d="M264 128 L292 137 M337 128 L309 137" fill="none" stroke-width="9"/><path d="M300 148 L291 164 Q300 171 310 164" fill="none" stroke-width="4"/>
+<path d="M272 184 Q300 176 328 184 Q328 218 300 220 Q272 218 272 184 Z" fill="#5E1620" stroke-width="5"/><path d="M276 187 Q300 180 324 187 L322 198 Q300 193 278 198 Z" fill="#fff" stroke-width="3"/><path d="M284 213 Q300 201 316 213 Q300 221 284 213Z" fill="#E8776F" stroke="none"/></g><g stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
 <g transform="rotate(-42 398 312)">
 <path d="M322 312 Q360 256 398 256 Q436 256 474 312 Q436 368 398 368 Q360 368 322 312 Z" fill="#fff"></path>
 <path d="M350 279 Q366 312 350 345 M446 279 Q430 312 446 345" fill="none" stroke="#D8352A" stroke-width="11"></path>
 <path d="M376 312 L420 312 M386 303 L386 321 M398 303 L398 321 M410 303 L410 321" fill="none" stroke-width="4"></path>
 </g>
 <path d="M470 372 L398 368" fill="none" stroke-width="62"></path>
-<path d="M470 372 L398 368" fill="none" stroke="#F0B283" stroke-width="50"></path>
+<path d="M470 372 L398 368" fill="none" stroke="#A8683F" stroke-width="50"></path>
 <path d="M398 350 L366 338 M394 366 L356 360 M396 382 L362 382" fill="none" stroke-width="26"></path>
-<path d="M400 351 L366 338 M400 366 L356 360 M400 382 L362 382" fill="none" stroke="#F0B283" stroke-width="15"></path>
+<path d="M400 351 L366 338 M400 366 L356 360 M400 382 L362 382" fill="none" stroke="#A8683F" stroke-width="15"></path>
 </g>
 </g></g>
 </svg>
@@ -98,7 +80,7 @@ document.body.insertAdjacentHTML('afterbegin', `<div id="stage">
 <div id="msg" class="px" role="status"></div><div id="ban" class="px"></div><div id="sub" class="px"></div>
 <button id="cvt" class="px" aria-label="Kick"><u><i></i><b></b></u><span></span><span id="wind"></span></button></div>
 <div class="ov" id="pause"><div class="card"><h2>PAUSED</h2><button class="cta" id="pres">Resume</button><button class="bx" id="prest">Restart match</button><button class="bx" id="pset">Settings</button><button class="bx" id="phelp">How to play</button><button class="bx" id="pquit">Quit match</button></div><div class="card rc" role="alertdialog" aria-labelledby="rt" aria-describedby="rd"><h2 id="rt">RESTART?</h2><p id="rd">Everything in this match so far will be lost.</p><button class="bx" id="rno">No, go back</button><button class="cta" id="ryes">Yes, restart</button></div></div>
-<div class="ov" id="help"><div class="card"><h2>HOW TO PLAY</h2><div class="how"><div><h3>With the ball</h3><p>You run by yourself. Stick up or down steers, forward sprints. Tap PASS for the white arrow, hold for the yellow one. Tap FEND just before contact, or STEP with the stick up or down.</p></div><div><h3>Kicking</h3><p>Hold KICK for a high ball: move the target, then let go. Tap it for a grubber. Kick on tackle 6 or you lose the ball. After a tackle near the posts, 1 PT or 2 PT sets up a field goal.</p></div><div><h3>Without the ball</h3><p>Run at the red arrow. Tap TACKLE for a safe tackle, hold it for a BIG HIT: it can knock the ball loose, or go high and put him in the sin bin. SWAP changes player. Under a high ball, press CATCH when the ring is in the green.</p></div><div><h3>Conversions</h3><p>Tap for direction, then tap for power past the white mark. Aim against the wind. Computer keys: WASD, Q, E, I, Space, O, X.</p></div></div><button class="cta" id="hgo">PLAY</button></div></div></section>
+<div class="ov" id="help"><div class="card"><h2>HOW TO PLAY</h2><div class="how"><div><h3>With the ball</h3><p>You run by yourself. Stick up or down steers, forward sprints. Tap PASS for the white arrow, hold for the yellow one. Tap FEND just before contact, or STEP with the stick up or down.</p></div><div><h3>Kicking</h3><p>Hold KICK for a high ball: move the target, then let go. Tap it for a grubber. Kick on tackle 6 or you lose the ball. After a tackle near the posts, 1 PT or 2 PT sets up a field goal.</p></div><div><h3>Without the ball</h3><p>Run at the red arrow. Tap TACKLE for a safe tackle, hold it for a BIG HIT: it can knock the ball loose, or go high and put him in the sin bin. Chasing from behind, tap it for an ANKLE TAP. SWAP changes player. Under a high ball, press CATCH when the ring is in the green.</p></div><div><h3>Conversions</h3><p>Tap for direction, then tap for power past the white mark. Aim against the wind. Computer keys: WASD, Q, E, I, Space, O, X.</p></div></div><button class="cta" id="hgo">PLAY</button></div></div></section>
 <section class="scr" id="end"><div class="sc"><h1 id="eh"></h1><div class="num" id="en"></div></div><div id="stats"></div><div class="bt" id="eq"><button class="bx" data-go="menu">Menu</button><button class="cta" id="again">REMATCH</button><button class="bx" data-go="teams">Change teams</button></div><div class="bt" id="ec"><button class="cta" id="econt">CONTINUE</button></div></section>
 <section class="scr" id="origin"><button class="back bx" data-oa="back" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 class="ttl" id="ot"></h1><div id="os"></div><div id="ob"></div></section>
 <div id="intro"><canvas></canvas><div><small></small><b></b><span></span></div></div>

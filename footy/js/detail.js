@@ -62,8 +62,8 @@ P.pose = function (p, v) {
     if (p.t !== s.t) return sp < 1.2 ? ['sad', 'knees', 'head', 'sad'][p.i % 4] : ''; if (sp > 1.5) return '';
     if (Math.hypot(p.x - s.x, p.y - s.y) < 3.4) { p.face = s.x >= p.x ? 1 : -1; if (p.i % 3 !== 2) return 'hug'; } const a = (this.clk * 2.6 + p.id * .4) % 1 < .5; return [a ? 'cheer' : 'win', a ? 'punch' : 'punch2', 'win'][p.i % 3];
   }
-  if (p.st === 'hold' && p.tl) { if (p.tl === 'ankle') return v.t < .5 ? 'lie' : ''; if (p.tl === 'over') return v.t < .32 ? 'over' : ''; if (p.tl === 'drag') return v.t < .55 ? 'lie' : ''; }
-  if (p.st === 'down' && p.tl && m.phase === 'fall') { if (p.tl === 'drag' && v.t < .5) return 'haul' + Math.floor(v.t * 9) % 2 + (m.ball.c === p ? '_b' : ''); if (p.tl === 'ankle' && v.t < .3) return 'trip' + (m.ball.c === p ? '_b' : ''); }
+  if (p.st === 'hold' && p.tl) { if (p.tl === 'tap') return v.t < .34 ? 'dive' : p.tm > .2 ? 'lie' : 'rise'; if (p.tl === 'ankle') return v.t < .5 ? 'lie' : ''; if (p.tl === 'over') return v.t < .32 ? 'over' : ''; if (p.tl === 'drag') return v.t < .55 ? 'lie' : ''; }
+  if (p.st === 'down' && p.tl && m.phase === 'fall') { if (p.tl === 'tap' && v.t < .36) return 'trip' + (m.ball.c === p ? '_b' : ''); if (p.tl === 'drag' && v.t < .5) return 'haul' + Math.floor(v.t * 9) % 2 + (m.ball.c === p ? '_b' : ''); if (p.tl === 'ankle' && v.t < .3) return 'trip' + (m.ball.c === p ? '_b' : ''); }
   if (v.reT > 0 && p.st === 'up' && sp < 2.5) return v.re;
   if (p.st === 'up' && sp < 1 && !p.bin && p !== m.ball.c) { if (m.phase === 'stop' || m.phase === 'ptb') { const q = m.p.find((o) => o.t === p.t && o !== p && (o.st === 'down' || (o.st === 'miss' && o.tm < .6)) && Math.hypot(o.x - p.x, o.y - p.y) < 3.4); if (q) { p.face = q.x >= p.x ? 1 : -1; return 'help'; } } if (p.stam < 50 && ['stop', 'ptb', 'kickoff'].includes(m.phase) && p.id !== m.ko && p !== m.dh && p !== m.marker) return Math.floor(this.clk * 2 + p.id) % 2 ? 'knees' : 'knees2'; }
   return '';
