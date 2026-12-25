@@ -24,6 +24,8 @@ FL.CLUBS = [
 ['roo','Sydney','Roosters','#14305E','#D8232A','#FFFFFF','#14305E',0,"James Tedesco:92,Reuben Garrick:86,Billy Smith:81,Robert Toia:89,Cody Ramsey:79,Hugo Savala:84,Sam Walker:90,Lindsay Collins:87,Reece Robson:87,Naufahu Whyte:90,Salesi Foketi:77,Siua Wong:86,Victor Radley:87,Benaiah Ioelu:75,Egan Butcher:81,Nat Butcher:81,Braden Uele:74"],
 ['tig','Wests','Tigers','#1A1A1A','#F58220','#1A1A1A','#F58220',1,"Jahream Bula:88,Josh Addo-Carr:87,Taylan May:85,Jake Averillo:82,Sunia Turuva:84,Latu Fainu:82,Adam Doueihi:84,Terrell May:91,Apisai Koroisau:89,Alex Twal:81,Samuela Fainu:85,Kai Pearce-Paul:83,Kurt Mann:78,Fonua Pole:81,Sione Fainu:78,Tyson Frizell:79,Jayden Brailey:81"]
 ];
+// short names for the scoreboard
+FL.SHORT = { Broncos: 'BRI', Raiders: 'CAN', Bulldogs: 'CBY', Sharks: 'CRO', Dolphins: 'DOL', Titans: 'GLD', 'Sea Eagles': 'MAN', Storm: 'MEL', Knights: 'NEW', Warriors: 'WAR', Cowboys: 'NQL', Eels: 'PAR', Panthers: 'PEN', Bears: 'PER', Rabbitohs: 'SOU', Dragons: 'SGI', Roosters: 'SYD', Tigers: 'WST', Chiefs: 'PNG', Maroons: 'QLD', Blues: 'NSW' };
 FL.DATA_NOTE = 'Line-ups: sportstralia.com.au 2027 team list and the NRL.com signings tracker, read 24 Dec 2026.';
 // Moves already confirmed for 2028: player, from, to. Careers make them at the end of 2027.
 FL.MOVES28 = [['Harry Grant', 'sto', 'tit'], ['Cameron Munster', 'sto', 'rab'], ['Stefano Utoikamanu', 'sto', 'roo'], ['Matt Burton', 'bul', 'per'], ['Blaize Talagi', 'pan', 'cow'], ['Liam Martin', 'pan', 'can'], ['Bradman Best', 'kni', 'eel'], ['Tom Flegler', 'dol', 'cow'], ['Samuel Healey', 'war', 'dra'],
