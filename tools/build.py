@@ -4,7 +4,8 @@
 - fonts/f.css and sw.js (list of files and version) are written new"""
 import glob, hashlib, json, os, re
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-FONT = [('press-start-2p', 'Press Start 2P', 400), ('silkscreen', 'Silkscreen', 700), ('bowlby-one', 'Bowlby One', 400), ('barlow-semi-condensed', 'Barlow Semi Condensed', 600), ('barlow-semi-condensed', 'Barlow Semi Condensed', 700)]
+FONT = [('press-start-2p', 'Press Start 2P', 400), ('silkscreen', 'Silkscreen', 700), ('bowlby-one', 'Bowlby One', 400), ('barlow-semi-condensed', 'Barlow Semi Condensed', 600), ('barlow-semi-condensed', 'Barlow Semi Condensed', 700),
+    ('alfa-slab-one', 'Alfa Slab One', 400), ('saira-extra-condensed', 'Saira Extra Condensed', 800), ('dela-gothic-one', 'Dela Gothic One', 400), ('shrikhand', 'Shrikhand', 400), ('lilita-one', 'Lilita One', 400)]  # menus
 EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF'
 css = ''
 for slug, name, w in FONT:
