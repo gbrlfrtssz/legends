@@ -17,9 +17,15 @@ h1,h2,.big{font-family:'Bowlby One',Impact,sans-serif;font-weight:400;margin:0;l
 #menu .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #menu{overflow:hidden}#menu nav{position:static;display:block;width:auto;margin:0}
 .mi{position:absolute;padding:0;border:0;background:none;text-align:left}.mi:focus-visible{outline:none}
-.mi .m-f{transition:fill .15s}
+.mi .m-f{transition:fill .35s}
 .mscene{transform-origin:50% 100%}#menu{background:#8CCBEE}.m-row{fill:#142A21}.m-gap{fill:#1D3B2E}.m-let{fill:#F4E9C8}.sel .m-row{fill:#FFC917}.sel .m-gap{fill:#E0AE0B}.sel .m-let{fill:#FFC917}
-.m-tl{transform-box:fill-box;transform-origin:center}.sel .m-tl{animation:slat .32s both;animation-delay:calc(var(--i)*20ms)}@keyframes slat{0%{transform:scaleY(1)}50%{transform:scaleY(.05)}100%{transform:scaleY(1)}}
+.m-tl{transform-box:fill-box;transform-origin:center}.sel .m-tl{animation:slat .46s ease-in-out both;animation-delay:calc(var(--i)*22ms)}@keyframes slat{0%{transform:scaleY(1)}50%{transform:scaleY(.05)}100%{transform:scaleY(1)}}
+#menu.on .mscene{animation:mshow .5s ease-out}@keyframes mshow{from{opacity:0}}#menu.going nav{pointer-events:none}
+#mwipe{position:absolute;inset:0;z-index:60;overflow:hidden;visibility:hidden}#mwipe.in,#mwipe.out{visibility:visible}
+.mi svg{transform-origin:0 50%}.mi.go svg{animation:mgo .42s ease-in-out}@keyframes mgo{0%,100%{transform:none;filter:none}50%{transform:scale(1.035);filter:brightness(1.35)}}
+#mwipe{display:flex;flex-direction:column}#mwipe i{flex:1;background:#1D3B2E;border:solid #111;border-width:2px 0;transform:scaleY(0)}#mwipe i:nth-child(even){background:#142A21}
+#mwipe.in i{animation:mslat .3s ease-out both}#mwipe.out i{animation:mslat .34s ease-in reverse both}@keyframes mslat{from{transform:scaleY(0)}to{transform:scaleY(1.02)}}
+#mwipe i:nth-child(1){animation-delay:0ms!important}#mwipe i:nth-child(2){animation-delay:34ms!important}#mwipe i:nth-child(3){animation-delay:68ms!important}#mwipe i:nth-child(4){animation-delay:102ms!important}#mwipe i:nth-child(5){animation-delay:136ms!important}#mwipe i:nth-child(6){animation-delay:170ms!important}
 
 .item{height:42px;border:3px solid var(--k);border-radius:8px;padding:0 16px;display:flex;align-items:center;gap:14px;font-size:23px;font-weight:700;background:#fff;white-space:nowrap;transition:transform .12s,background .12s,box-shadow .12s}
 .item i{font-style:normal;width:26px;text-align:left}.item small{margin-left:auto;font-size:16px}

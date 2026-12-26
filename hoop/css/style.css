@@ -17,9 +17,14 @@ h1,h2,.big{font-family:'Bowlby One',Impact,sans-serif;font-weight:400;margin:0;l
 #menu .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #menu{overflow:hidden}#menu nav{position:static;display:block;width:auto;margin:0}
 .mi{position:absolute;padding:0;border:0;background:none;text-align:left}.mi:focus-visible{outline:none}
-.mi .m-f{transition:fill .15s}
-#menu{background:#5526AE}.mi{transition:transform .26s cubic-bezier(.3,1.35,.5,1);will-change:transform}.mi.sel{z-index:3}
+.mi .m-f{transition:fill .35s}
+#menu{background:#5526AE}.mi{transition:transform .56s cubic-bezier(.34,1.18,.5,1),opacity .4s;will-change:transform}.mi.sel{z-index:3}
 .m-pk{animation:pk 2.4s ease-in-out infinite}@keyframes pk{50%{transform:rotate(3deg)}}.m-gr{animation:gr 9s linear infinite}@keyframes gr{to{transform:rotate(360deg)}}.mi:not(.sel) .jump{animation-play-state:paused}
+#menu.on .mscene{animation:mshow .5s ease-out}@keyframes mshow{from{opacity:0}}#menu.going nav{pointer-events:none}
+#mwipe{position:absolute;inset:0;z-index:60;overflow:hidden;visibility:hidden}#mwipe.in,#mwipe.out{visibility:visible}
+#mwipe i{position:absolute;top:-10px;bottom:-10px;left:-25%;width:150%;transform:translateX(-110%) skewX(-14deg)}#mwipe i:nth-child(1){background:#FFC917}#mwipe i:nth-child(2){background:#F07A28}#mwipe i:nth-child(3){background:#5526AE;border:solid #111;border-width:0 5px}
+#mwipe.in i{animation:mpass .34s cubic-bezier(.45,0,.4,1) both}#mwipe.out i{animation:mleave .4s cubic-bezier(.45,0,.4,1) both}#mwipe.in i:nth-child(2),#mwipe.out i:nth-child(2){animation-delay:50ms}#mwipe.in i:nth-child(3),#mwipe.out i:nth-child(1){animation-delay:100ms}
+@keyframes mpass{from{transform:translateX(-110%) skewX(-14deg)}to{transform:translateX(0) skewX(-14deg)}}@keyframes mleave{from{transform:translateX(0) skewX(-14deg)}to{transform:translateX(110%) skewX(-14deg)}}
 
 .item{height:48px;border:3px solid var(--k);border-radius:8px;padding:0 16px;display:flex;align-items:center;gap:14px;font-size:23px;font-weight:700;background:#fff;white-space:nowrap;transition:transform .12s,background .12s,box-shadow .12s}
 .item i{font-style:normal;width:26px;text-align:left}.item small{margin-left:auto;font-size:16px}
