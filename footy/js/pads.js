@@ -40,7 +40,7 @@ const paint = (b) => {
   let icon = WORD[key] || 'dots'; if (icon === 'dn' && b.id === 'b1') icon = 'up';
   const fill = c.contains('now') || c.contains('g') ? '#36C95A' : c.contains('h') ? '#E22B33' : key === 'SPOIL' || key === 'BRAKE' ? '#E22B33' : main ? C.main : c.contains('on') ? '#FFC917' : C.tint.includes(b.id) ? C.accent : '#fff';
   const s = skin(main ? C.R : C.r, fill, icon, main); put(b, '--skin', s.url); put(b, '--ink', s.ink);
-  b.classList.toggle('mn', main); b.classList.toggle('lgw', main && w.length > 5); b.classList.toggle('nm', !main && ((seen[w] || 0) < 5 || (key === 'PIT' && w.length > 3)));
+  b.classList.toggle('mn', main); b.classList.toggle('lgw', main && w.length > 5); b.classList.toggle('lgx', main && w.length > 7); b.classList.toggle('nm', !main && ((seen[w] || 0) < 5 || (key === 'PIT' && w.length > 3)));
   const bar = b.querySelector('i'), hold = /([\d.]+)%/.exec(bar ? bar.style.height || bar.style.width : b.style.backgroundImage || ''); put(b, '--p', hold ? Math.min(100, +hold[1]) + '%' : '0%');
 };
 const lazy = new Set(); let due = 0; const later = (b) => { lazy.add(b); if (!due) due = requestAnimationFrame(() => { due = 0; for (const x of lazy) paint(x); lazy.clear(); }); };
