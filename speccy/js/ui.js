@@ -52,10 +52,7 @@ FL.ui = (() => {
     document.querySelectorAll('.scr').forEach((e) => e.classList.toggle('on', e.id === n));
     document.body.classList.toggle('playing', n === 'match');
     FL.sound.music(n !== 'match');
-    if (n !== 'match') {
-      FL.sound.crowd(0);
-      FL.sound.rain(0);
-    }
+    if (n !== 'match') FL.sound.crowd(0);
   });
   const toast = (ui.toast = (t) => {
     if (!t) return $('#toast').classList.remove('on');

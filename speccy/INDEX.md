@@ -50,8 +50,8 @@ hex:7, dk:9, Px:13, constructor:14, set:19, rect:24, disc:27, line:32, outline:3
 ## js/venues.js (463 lines) - Grounds, loosely modelled on the real ones: seat colours, tiers, roof shape, grass bank, what you see behind, mowing and light
 FL.VENUES:5, FL.GROUND_OF:123, FL.venue:144, shade:156, FL.skyOf:160, view:162, ridge:177, roof:233, FL.bank:325, FL.standArt:363, FL.crowdCols:369, FL.crowdTex:370, FL.lightOn:377, FL.postcard:383
 
-## js/audio.js (317 lines) - Whistles, hits and music are made with the Web Audio API
-FL.sound:3, start:9, tone:28, burst:42, stadium:68, lay:77, crowd:119, fan:130, rain:180, F:201, tackle:203, bighit:207, kick:213, beat:217, post:224, bounce:228, honk:233, squawk:236, flame:240, firework:245, sad:249, champ:252, whistle:271, siren:274, try:278, music:289, levels:311
+## js/audio.js (293 lines) - Whistles, hits and music are made with the Web Audio API
+FL.sound:3, start:9, tone:28, burst:42, stadium:68, lay:77, crowd:119, fan:130, F:178, tackle:180, bighit:184, kick:190, beat:194, post:201, bounce:205, honk:210, squawk:213, flame:217, firework:222, sad:226, champ:229, whistle:248, siren:251, try:255, music:266, levels:287
 
 ## js/input.js (127 lines) - Touch stick and buttons, plus keyboard for a computer
 FL.input:3, press:28, read:41, clear:57
@@ -65,8 +65,8 @@ calm:23
 ## js/flames.js (178 lines) - Flame jets behind the goals, fired when the home side scores
 mk:8, FL.flameSheet:15, box:71, glow:85, at:104
 
-## js/extras.js (1064 lines) - Life around the match: marks on the grass, rain, long shadows, gulls, benches, runners, big flags, dirty kits, celebrations and th
-inside:12, scar:16, paint:70, cell:77, sum:91, dugout:156, cooler:172, at:505, o:957
+## js/extras.js (1056 lines) - Life around the match: marks on the grass, rain, long shadows, gulls, benches, runners, big flags, dirty kits, celebrations and th
+inside:12, scar:16, paint:70, cell:77, sum:91, dugout:156, cooler:172, at:501, o:953
 
 ## js/front.js (659 lines) - Players seen from the front and the back, for the scenes after a match
 mir:476, f:477, drawV:489, arm:499, leg:506, bl:516, sheet:646, FL.behindSheet:657
@@ -74,8 +74,8 @@ mir:476, f:477, drawV:489, arm:499, leg:506, bl:516, sheet:646, FL.behindSheet:6
 ## js/scene.js (443 lines) - Little pixel-art scenes after a match: win, loss, draw, a title and a lost final
 make:13, cup:22, b:23, shield:47, row:48, play:59, load:92, put:95, cols:108, shots:111, burst:125, ground:153, beams:167, hop:183, frame:185, live:342, finish:404, tick:420, stop:433, FL.scene:441
 
-## js/ui.js (1079 lines) - Screens, HUD and flow
-FL.ui:3, $:4, esc:15, nine:16, fit:33, show:50, toast:60, jersey:70, arrow:98, teams:101, cycle:129, lineup:140, swap:163, apply:210, inGame:219, change:227, opts:242, kick:311, startMatch:327, dist:332, lum:370, go:385, intro:394, off:409, help:423, banner:446, msg:458, set:560, windArt:570, goalHud:587, end:744, result:776, tr:794, on:880, leave:919, ask:933, mv:976, up:1005, pad:1014
+## js/ui.js (1076 lines) - Screens, HUD and flow
+FL.ui:3, $:4, esc:15, nine:16, fit:33, show:50, toast:57, jersey:67, arrow:95, teams:98, cycle:126, lineup:137, swap:160, apply:207, inGame:216, change:224, opts:239, kick:308, startMatch:324, dist:329, lum:367, go:382, intro:391, off:406, help:420, banner:443, msg:455, set:557, windArt:567, goalHud:584, end:741, result:773, tr:791, on:877, leave:916, ask:930, mv:973, up:1002, pad:1011
 
 ## js/career.js (864 lines) - Team Career and Player Career screens
 FL.career:3, money:20, btn:31, pager:32, form:40, open:47, start:57, setupNew:67, drawSetup:82, hub:145, draw:155, vs:172, sco:175, lastR:176, next:184, offersBox:245, newsLines:259, line:264, cap:281, rowP:285, squad:289, market:300, attrs:328, detail:338, ladBar:391, ladder:395, leaders:396, row:408, clubs:420, news:436, self:443, deals:452, side:477, after:478, heroPay:483, finalScene:487, originScene:499, ground:509, simScene:510, men:513, play:530, sim:566, origin:584, act:613, S:848, S:851, mode:856, mode:859

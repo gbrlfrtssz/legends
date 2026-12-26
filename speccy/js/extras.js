@@ -272,7 +272,6 @@ window.FL = window.FL || {};
     const K = kits.map(FL.kitRGB),
       s = this.s;
     this.wet = !!m.wet;
-    FL.sound.rain(this.wet ? 1 : 0);
     [0, 1].forEach((t) => {
       this.tex('dug' + t, dugout(K[t].j));
       this.men[t].forEach((im, i) => {
@@ -469,9 +468,6 @@ window.FL = window.FL || {};
         break;
       case 'tapout':
         this.trail.length = 0;
-        break;
-      case 'full':
-        FL.sound.rain(this.wet ? 0.6 : 0);
         break;
     }
   };
@@ -1039,10 +1035,6 @@ window.FL = window.FL || {};
     if (!m) {
       if (this.rep) this.repEnd();
       return;
-    }
-    if (this.wet && this.paused !== this.hush) {
-      this.hush = this.paused;
-      FL.sound.rain(this.paused ? 0 : 1);
     }
     if (this.rep) {
       if (!this.paused) this.repStep(dt);

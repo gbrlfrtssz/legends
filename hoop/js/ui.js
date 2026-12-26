@@ -342,6 +342,7 @@
     });
     m.homeT = o.homeT || 0;
     view.big = !!o.big;
+    m.eye = (x, y) => view.P(x, y); // where a spot on the court is on the screen, for aiming the long pass
     view.start(m, kits, S.opt, o.venue || o.home.id);
     const who = o.homeT ? o.away.id : o.home.id;
     if (S.opt.intro !== 'Off' && (o.big || !seen.has(who))) {
@@ -454,6 +455,9 @@
       case 'call':
         msg('CALLING FOR THE BALL', 1, 0.8);
         break;
+      case 'nobody':
+        msg('NOBODY THERE', 0, 0.8);
+        break;
       case 'shove':
         msg('SHOVE!', e.p.t === 0, 0.8);
         break;
@@ -546,6 +550,7 @@
     E.b4.classList.toggle('lg2', rd && h === 'shoot');
     set(E.b2, 't', { pass: 'PASS', steal: ed.t3 || keys.ShiftLeft ? 'SHOVE' : 'STEAL', switch: 'SWITCH' }[h2] || 'PASS');
     E.b2.classList.toggle('no', !h2);
+    E.b2.classList.toggle('now', passT > HOLD);
   };
   // the closing scene, then the result. A tap goes on after half a second
   let sceneT = 0;
@@ -614,10 +619,24 @@
     ed = {},
     keys = {};
   let hold = false;
+  // PASS: a tap is the normal pass, sent on release. Held longer than HOLD seconds it is the long one: the stick aims, letting go throws.
+  // Without the ball the button acts at once (steal, switch, call).
+  const HOLD = 0.22;
+  let passT = 0;
+  const mine = () => !!m && m.hint2() === 'pass';
+  ui.passDown = () => {
+    if (mine()) passT = 0.001;
+    else ed.b = 1;
+  };
+  ui.passUp = () => {
+    if (passT && mine()) ed[passT > HOLD ? 'long' : 'b'] = 1;
+    passT = 0;
+  };
   const clear = (ui.clear = () => {
     st.mx = st.my = 0;
     st.far = false;
     hold = false;
+    passT = 0;
     ui.turbo && ui.turbo(false);
     for (const k in ed) delete ed[k];
     for (const k in keys) delete keys[k];
@@ -649,6 +668,8 @@
     const d = view && !view.sd ? (view.A ? -1 : 1) : 0;
     return {
       ...(d ? { mx: -y * d, my: x * d } : { mx: x, my: y }),
+      stick: [x, y], // as the thumb points on the screen
+      aim: passT > HOLD && mine(),
       hold,
       turbo: turbo || !!st.far || !!keys.ShiftLeft || !!keys.ShiftRight,
       ...ed
@@ -667,12 +688,13 @@
     if (e.repeat) return;
     keys[e.code] = 1;
     if (e.code === 'Space' || e.code === 'KeyL') ui.hold(true);
-    if (e.code === 'KeyK' || e.code === 'KeyX') ed.b = 1;
+    if (e.code === 'KeyK' || e.code === 'KeyX') ui.passDown();
     if (e.code === 'KeyJ') ed.x = 1;
   });
   addEventListener('keyup', (e) => {
     delete keys[e.code];
     if (e.code === 'Space' || e.code === 'KeyL') hold = false;
+    if (e.code === 'KeyK' || e.code === 'KeyX') ui.passUp();
   });
   addEventListener('blur', clear);
   // ---- loop
@@ -723,6 +745,7 @@
       view.draw(dt * 0.2, dt);
       return;
     }
+    if (passT) passT = mine() ? passT + dt : 0;
     const go = (d) => {
         const i = read();
         for (const k in ed) delete ed[k];
@@ -995,9 +1018,11 @@
       b.addEventListener('pointerup', r);
       b.addEventListener('pointercancel', r);
     };
-    pad('#b2', () => {
-      ed.b = 1;
-    });
+    pad(
+      '#b2',
+      () => ui.passDown(),
+      () => ui.passUp()
+    );
     pad(
       '#b3',
       () => ui.turbo(true),

@@ -2286,7 +2286,7 @@
       }
       if (m.pick && m.b.own === me && !me.act) {
         const [x, y] = top(m.pick);
-        tri(g, cl(x, this.ox + 8, this.ox + this.w - 8), Math.max(37, y), '#5BD66B');
+        tri(g, cl(x, this.ox + 8, this.ox + this.w - 8), Math.max(37, y), m.far ? '#FFD83A' : '#5BD66B');
       }
       if (me && me.act && me.act.k === 'shot' && !me.act.tap && this.opt.ring !== 'Off') {
         const [x, y, s] = this.P(me.x, me.y, me.z),

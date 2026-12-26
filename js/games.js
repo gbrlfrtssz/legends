@@ -28,20 +28,25 @@ window.GAMES = [
     claude: 'CkUyKRsVXcotU2Ch8geaUU',
   },
   {
-    id: 'pole',
-    name: 'Pole Legends',
-    sub: 'Grand Prix racing',
-    bg: '#24222E',
-    text: '#fff',
-    claude: 'HsysWt3czrWiU7GXR9jvov',
-  },
-  {
     id: 'hoop',
     name: 'Hoop Legends',
     sub: 'NBA five on five',
     bg: '#6A35C9',
     text: '#fff',
     claude: 'BoRD5UhF3ZkYfRWUx5bun8',
+  },
+];
+
+// Not shown on the Hubs since 26 Dec 2026. The games themselves are kept, with their folders, pictures and artifacts.
+// To bring one back, move its entry up into window.GAMES.
+window.GAMES_OFF = [
+  {
+    id: 'pole',
+    name: 'Pole Legends',
+    sub: 'Grand Prix racing',
+    bg: '#24222E',
+    text: '#fff',
+    claude: 'HsysWt3czrWiU7GXR9jvov',
   },
   {
     id: 'shark',

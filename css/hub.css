@@ -112,18 +112,7 @@ main {
 }
 @media (min-width: 680px) {
   main {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
-  }
-  .g {
-    grid-column: span 3;
-  }
-}
-@media (min-width: 900px) {
-  .g {
-    grid-column: span 2;
-  }
-  .g h2 {
-    font-size: 20px;
   }
 }

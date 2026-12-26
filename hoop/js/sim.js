@@ -17,6 +17,8 @@
     },
     FLAT = { spd: 1, mate: 1, gap: 1, lag: 1, two: 0, read: 1, skill: 1, tac: 1, hand: 0, win: 1 };
   const HX = [L - 1.6, 1.6]; // team 0 attacks to the right
+  // the long pass (PASS held). cone: degrees off the stick; near, far: metres that suit it; max: its reach; v: metres per second
+  const LONG = { cone: 58, near: 6, far: 15, max: 24, v: 17 };
   const TOP = 0.5; // seconds from pressing SHOOT to the top of the jump
   HL.COURT = { L, W: WD, HX, RIM };
   HL.TOP = TOP;
@@ -589,17 +591,57 @@
       }
       return b;
     }
-    pass(p, q, inb) {
+    // PASS held: the strong pass goes where the stick points. How far a team-mate is off that line is the mean of what the court
+    // says and what the eye sees (this.eye, set by the screen: the side camera squashes the depth). Nobody more than CONE
+    // away from the line counts, and nobody behind; among the rest the line comes first, then a good distance for a long ball.
+    aimLong(p, mx, my) {
+      const l = D(mx, my),
+        eye = this.eye,
+        e0 = eye && eye(p.x, p.y),
+        off = (x, y, u, v) => (Math.acos(cl((x * u + y * v) / ((D(x, y) || 1) * (D(u, v) || 1)), -1, 1)) * 180) / Math.PI;
+      if (l < 0.25) return null;
+      let b = null,
+        bs = -9;
+      for (const q of this.team(p.t)) {
+        if (q === p || q.stun > 0.4) continue;
+        const dx = q.x - p.x,
+          dy = q.y - p.y,
+          d = D(dx, dy),
+          a = off(dx, dy, mx, my);
+        let e = a;
+        if (eye) {
+          const [x, y] = eye(q.x, q.y),
+            [sx, sy] = this.stick || [mx, my];
+          e = off(x - e0[0], y - e0[1], sx, sy);
+        }
+        const w = (a + e) / 2;
+        if (w > LONG.cone || a >= 90 || e >= 90 || d > LONG.max) continue;
+        const s =
+          1 -
+          w / 45 -
+          Math.max(0, LONG.near - d) * 0.07 -
+          Math.max(0, d - LONG.far) * 0.04 -
+          (this.lane(p, q.x, q.y) < 0.5 ? 0.12 : 0) +
+          (q.cut > 0 ? 0.08 : 0);
+        if (s > bs) {
+          bs = s;
+          b = q;
+        }
+      }
+      return b;
+    }
+    pass(p, q, inb, long) {
       if (!q || (p.act && p.act.k !== 'shot')) return;
       p.act = null;
       const b = this.b,
         d = D(q.x - p.x, q.y - p.y),
-        T0 = d / 13 + 0.06;
+        V = long ? LONG.v : 13,
+        T0 = d / V + 0.06;
       let x = q.x + q.vx * T0 * 0.75,
         y = q.y + q.vy * T0 * 0.75;
       x = cl(x, 0.4, L - 0.4);
       y = cl(y, 0.4, WD - 0.4);
-      const T = D(x - p.x, y - p.y) / 13 + 0.06;
+      const T = D(x - p.x, y - p.y) / V + 0.06;
       const oop = q.cut > 0 && q.d.a.dnk > 76 && D(x - HX[p.t], y - WD / 2) < 3.4 && !inb;
       p.face = x > p.x ? 1 : -1;
       this.say(p, 'pass', 0.3);
@@ -1161,8 +1203,17 @@
           mv = D(inp.mx, inp.my);
         me.turbo = !!inp.turbo && me.stam > 6 && mv > 0.2;
         if (h === me) {
-          this.pick = this.aim(me, inp.mx, inp.my);
+          // letting go of the stick and of PASS at the same moment still counts as aiming; no stick at all: the man with the best shot
+          if (mv > 0.25) this.aimed = { x: inp.mx, y: inp.my, s: inp.stick, t: this.t };
+          const g = (inp.aim || inp.long) && this.aimed && this.t - this.aimed.t < 0.2 ? this.aimed : null;
+          this.stick = g && g.s;
+          this.far = !!inp.aim;
+          this.pick = inp.aim || inp.long ? (g ? this.aimLong(me, g.x, g.y) : this.aim(me, 0, 0)) : this.aim(me, inp.mx, inp.my);
           if (press) this.shoot(me);
+          else if (inp.long) {
+            if (this.pick) this.pass(me, this.pick, false, true);
+            else this.ev('nobody');
+          }
           else if (inp.b) this.pass(me, this.pick);
           else if (inp.x && !me.act && !(me.cr > 0)) this.cross(me);
           else if (me.turbo && mv > 0.5) {

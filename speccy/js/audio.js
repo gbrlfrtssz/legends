@@ -175,29 +175,6 @@ FL.sound = (() => {
     };
     return q;
   };
-  // rain on the roof: soft white noise in a loop
-  let rainG;
-  const rain = (v) => {
-    if (!ac) return;
-    if (!rainG) {
-      if (!v) return;
-      const b = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate),
-        d = b.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      const s = ac.createBufferSource(),
-        f = ac.createBiquadFilter();
-      rainG = ac.createGain();
-      rainG.gain.value = 0;
-      s.buffer = b;
-      s.loop = true;
-      f.type = 'bandpass';
-      f.frequency.value = 1900;
-      f.Q.value = 0.35;
-      s.connect(f).connect(rainG).connect(ac.destination);
-      s.start();
-    }
-    rainG.gain.setTargetAtTime(v * 0.07 * lv.crowd, ac.currentTime, 0.5);
-  };
   const F = () => lv.fx;
   const fx = {
     tackle: () => {
@@ -306,7 +283,6 @@ FL.sound = (() => {
     crowd,
     fan,
     music,
-    rain,
     play: (n) => fx[n] && fx[n](),
     levels: (o) => {
       lv = { music: V[o.music], crowd: V[o.crowd], fx: V[o.hits] };
