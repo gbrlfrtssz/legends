@@ -35,11 +35,18 @@ after a change to `css/`, `js/`, `img/` or `hubs/`, update both artifacts with t
 
 `footy/`, `speccy/`, `spike/`, `pole/`, `hoop/` and `shark/` are copies of the artifacts. Never edit them here: see `README.md`.
 
+## Shared game code
+
+`shared/` holds the buttons, saving and visual base of all games. Edit it there and run `tools/shared.py`.
+Each game has its own map, `<game>/INDEX.md`, written by `tools/index.py`.
+
 ## Tools
 
 | File | What it does |
 | --- | --- |
 | `tools/build.py` | Writes `fonts/f.css` and `sw.js`, prepares each game's page. Run after any change |
+| `tools/shared.py` | Copies `shared/` into each game; `--check` only reports |
+| `tools/index.py` | Writes each `<game>/INDEX.md` |
 | `tools/check.py` | The check of this index and of long lines |
 | `tools/place.py` | Copies a changed game from its artifact, checked by hash |
 | `tools/source.json` | Hashes of the games' original files, written by `tools/place.py` |

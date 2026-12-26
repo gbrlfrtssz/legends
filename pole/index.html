@@ -7,107 +7,210 @@
 <meta name="claude:search" content="Pole Legends is a playable pixel-art Formula 1 arcade racing game for a phone held sideways or a keyboard. Quick races against 21 cars on 24 real track shapes, a full 2027 championship with qualifying, sprints and pit stops, and a driver career. White and yellow cartoon menus, retro racing seen from behind the car or from above.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="../fonts/f.css">
+<link rel="stylesheet" href="shared/base.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="shared/pads.css">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icon-app.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 <div id="stage">
-<section class="scr on" id="menu"><svg aria-hidden="true" width="484" height="390" viewBox="0 0 484 390" style="position: absolute; right: 0; top: 0; overflow: visible">
+<section class="scr on" id="menu"><svg
+aria-hidden="true" width="484" height="390" viewBox="0 0 484 390" style="position: absolute; right: 0; top: 0; overflow: visible">
 <defs>
-<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="7" cy="7" r="3.4" fill="#A81420"></circle></pattern>
-<pattern id="chq" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M0 0 H44 V44 H0 Z" fill="#fff"></path><path d="M0 0 H22 V22 H0 Z M22 22 H44 V44 H22 Z" fill="#111"></path></pattern>
+<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+<circle cx="7" cy="7" r="3.4" fill="#A81420"></circle></pattern>
+<pattern id="chq" width="44" height="44" patternUnits="userSpaceOnUse">
+<path d="M0 0 H44 V44 H0 Z" fill="#fff"></path><path d="M0 0 H22 V22 H0 Z M22 22 H44 V44 H22 Z" fill="#111"></path>
+</pattern>
 <clipPath id="panel"><path d="M92 -6 L500 -6 L500 400 L21 400 Z"></path></clipPath>
-<clipPath id="tl"><rect x="66" y="196" width="80" height="150" rx="20"></rect></clipPath>
-<clipPath id="tr"><rect x="398" y="196" width="80" height="150" rx="20"></rect></clipPath>
-<clipPath id="face"><path d="M206 150 L372 150 Q384 152 380 170 L374 196 Q372 206 358 206 L220 206 Q206 206 204 196 L198 170 Q196 152 206 150 Z"></path></clipPath>
+<clipPath id="tl">
+<rect x="66" y="196" width="80" height="150" rx="20"></rect></clipPath>
+<clipPath id="tr">
+<rect x="398" y="196" width="80" height="150" rx="20"></rect></clipPath>
+<clipPath id="face">
+<path d="M206 150 L372 150 Q384 152 380 170 L374 196 Q372 206 358 206 L220 206 Q206 206 204 196 L198 170 Q196 152 206 150 Z"></path>
+</clipPath>
 </defs>
-<path d="M92 -6 L490 -6 L490 396 L22 396 Z" fill="#E22B33" stroke="#111" stroke-width="6"></path>
-<path d="M280 -6 L490 -6 L490 396 L390 396 Z" fill="url(#dots)"></path>
+<path d="M92 -6 L490 -6 L490 396 L22 396 Z" fill="#E22B33" stroke="#111" stroke-width="6">
+</path>
+<path d="M280 -6 L490 -6 L490 396 L390 396 Z" fill="url(#dots)">
+</path>
 <g clip-path="url(#panel)">
 <g class="ba" style="transform: translateX(-620px)">
-<path d="M-640 -6 L1200 -6 L1200 82 L-640 82 Z" fill="url(#chq)"></path><path d="M-640 82 L1200 82" stroke="#111" stroke-width="7"></path>
-<path d="M-640 262 L1200 262 L1200 400 L-640 400 Z" fill="#5C5B6C"></path><path d="M-640 262 L1200 262" stroke="#111" stroke-width="7"></path>
-<g class="rush"><path d="M262 130 L282 130 L286 200 L258 200 Z M256 282 L288 282 L294 352 L250 352 Z" fill="#fff"></path></g>
+<path d="M-640 -6 L1200 -6 L1200 82 L-640 82 Z" fill="url(#chq)">
+</path><path d="M-640 82 L1200 82" stroke="#111" stroke-width="7">
+</path>
+<path d="M-640 262 L1200 262 L1200 400 L-640 400 Z" fill="#5C5B6C"></path>
+<path d="M-640 262 L1200 262" stroke="#111" stroke-width="7"></path>
+<g class="rush">
+<path d="M262 130 L282 130 L286 200 L258 200 Z M256 282 L288 282 L294 352 L250 352 Z" fill="#fff"></path>
+</g>
 <g class="shake">
-<g transform="translate(20 20) scale(.94)"><path d="M48 352 L496 352 L486 366 L58 366 Z" fill="#33323F"></path>
+<g transform="translate(20 20) scale(.94)"><path d="M48 352 L496 352 L486 366 L58 366 Z" fill="#33323F">
+</path>
 <g stroke="#111" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
-<path d="M112 236 L432 236 M116 262 L428 262" stroke-width="10"></path>
-<path d="M170 214 Q176 192 208 190 L336 190 Q368 192 374 214 L384 300 L160 300 Z" fill="#FFC917"></path>
-<path d="M184 218 Q188 206 206 206 L226 206 L232 262 L178 262 Z M360 218 Q356 206 338 206 L318 206 L312 262 L366 262 Z" fill="#33323F"></path>
-<path d="M234 164 L250 104 L294 104 L310 164 Z" fill="#FFC917"></path><path d="M256 115 L288 115 L290 128 L254 128 Z" fill="#111"></path>
-<path d="M222 190 C218 132 326 132 322 190 L318 212 L226 212 Z" fill="#1F6FD6"></path>
-<path d="M228 176 Q272 162 316 176 L314 200 Q272 208 230 200 Z" fill="#111"></path>
+<path d="M112 236 L432 236 M116 262 L428 262" stroke-width="10">
+</path>
+<path d="M170 214 Q176 192 208 190 L336 190 Q368 192 374 214 L384 300 L160 300 Z" fill="#FFC917">
+</path>
+<path d="M184 218 Q188 206 206 206 L226 206 L232 262 L178 262 Z M360 218 Q356 206 338 206 L318 206 L312 262 L366 262 Z" fill="#33323F">
+</path>
+<path d="M234 164 L250 104 L294 104 L310 164 Z" fill="#FFC917"></path><path d="M256 115 L288 115 L290 128 L254 128 Z" fill="#111">
+</path>
+<path d="M222 190 C218 132 326 132 322 190 L318 212 L226 212 Z" fill="#1F6FD6">
+</path>
+<path d="M228 176 Q272 162 316 176 L314 200 Q272 208 230 200 Z" fill="#111">
+</path>
 </g>
 <path d="M240 180 L262 176 L254 200 L238 198 Z" fill="#6F7E9E"></path>
-<g fill="none" stroke-linecap="round"><path d="M206 214 Q212 152 272 150 Q332 152 338 214 M272 150 L272 210" stroke="#111" stroke-width="22"></path><path d="M206 214 Q212 152 272 150 Q332 152 338 214 M272 150 L272 210" stroke="#33323F" stroke-width="9"></path></g>
+<g fill="none" stroke-linecap="round">
+<path d="M206 214 Q212 152 272 150 Q332 152 338 214 M272 150 L272 210" stroke="#111" stroke-width="22"></path>
+<path d="M206 214 Q212 152 272 150 Q332 152 338 214 M272 150 L272 210" stroke="#33323F" stroke-width="9"></path>
+</g>
 <g stroke="#111" stroke-width="7" stroke-linejoin="round">
-<path d="M146 178 L188 178 L186 200 L150 200 Z M398 178 L356 178 L358 200 L394 200 Z" fill="#1F6FD6"></path>
-<path d="M232 212 L312 212 L304 330 Q272 346 240 330 Z" fill="#FFC917"></path>
-<path d="M262 215 L282 215 L280 336 L264 336 Z" fill="#1F6FD6"></path>
-<rect x="66" y="196" width="80" height="150" rx="20" fill="#2B2A36"></rect><rect x="398" y="196" width="80" height="150" rx="20" fill="#2B2A36"></rect>
+<path d="M146 178 L188 178 L186 200 L150 200 Z M398 178 L356 178 L358 200 L394 200 Z" fill="#1F6FD6">
+</path>
+<path d="M232 212 L312 212 L304 330 Q272 346 240 330 Z" fill="#FFC917">
+</path>
+<path d="M262 215 L282 215 L280 336 L264 336 Z" fill="#1F6FD6">
+</path>
+<rect x="66" y="196" width="80" height="150" rx="20" fill="#2B2A36"></rect>
+<rect x="398" y="196" width="80" height="150" rx="20" fill="#2B2A36"></rect>
 </g>
-<g clip-path="url(#tl)"><g class="tread"><path d="M66 180 L106 190 L146 180 M66 204 L106 214 L146 204 M66 228 L106 238 L146 228 M66 252 L106 262 L146 252 M66 276 L106 286 L146 276 M66 300 L106 310 L146 300 M66 324 L106 334 L146 324" fill="none" stroke="#55536A" stroke-width="7"></path></g><path d="M139 190 L139 350" stroke="#E22B33" stroke-width="10"></path></g>
-<g clip-path="url(#tr)"><g class="tread"><path d="M398 180 L438 190 L478 180 M398 204 L438 214 L478 204 M398 228 L438 238 L478 228 M398 252 L438 262 L478 252 M398 276 L438 286 L478 276 M398 300 L438 310 L478 300 M398 324 L438 334 L478 324" fill="none" stroke="#55536A" stroke-width="7"></path></g><path d="M405 190 L405 350" stroke="#E22B33" stroke-width="10"></path></g>
-<g stroke="#111" stroke-width="7" stroke-linejoin="round" fill="none"><rect x="66" y="196" width="80" height="150" rx="20"></rect><rect x="398" y="196" width="80" height="150" rx="20"></rect>
-<path d="M54 300 L74 300 L74 334 Q170 316 240 322 L304 322 Q374 316 470 334 L470 300 L490 300 L490 358 L54 358 Z" fill="#1F6FD6"></path>
+<g clip-path="url(#tl)"><g class="tread">
+<path d="M66 180 L106 190 L146 180 M66 204 L106 214 L146 204 M66 228 L106 238 L146 228 M66 252 L106 262 L146 252 M66 276 L106 286
+L146 276 M66 300 L106 310 L146 300 M66 324 L106 334 L146 324" fill="none" stroke="#55536A" stroke-width="7">
+</path></g><path d="M139 190 L139 350" stroke="#E22B33" stroke-width="10"></path></g>
+<g clip-path="url(#tr)"><g class="tread">
+<path d="M398 180 L438 190 L478 180 M398 204 L438 214 L478 204 M398 228 L438 238 L478 228 M398 252 L438 262 L478 252 M398 276 L438
+286 L478 276 M398 300 L438 310 L478 300 M398 324 L438 334 L478 324" fill="none" stroke="#55536A" stroke-width="7">
+</path></g><path d="M405 190 L405 350" stroke="#E22B33" stroke-width="10"></path>
+</g>
+<g stroke="#111" stroke-width="7" stroke-linejoin="round" fill="none"><rect x="66" y="196" width="80" height="150" rx="20"></rect>
+<rect x="398" y="196" width="80" height="150" rx="20">
+</rect>
+<path d="M54 300 L74 300 L74 334 Q170 316 240 322 L304 322 Q374 316 470 334 L470 300 L490 300 L490 358 L54 358 Z" fill="#1F6FD6">
+</path>
 <path d="M74 340 Q272 316 470 340" stroke="#fff" stroke-width="6"></path></g>
-</g></g>
 </g>
 </g>
-<path d="M92 -6 L22 396" stroke="#111" stroke-width="6" fill="none"></path>
+</g>
+</g>
+<path d="M92 -6 L22 396" stroke="#111" stroke-width="6" fill="none">
+</path>
 <g class="pa">
 <g class="pump">
-<path d="M404 356 L424 240 L412 140" fill="none" stroke="#111" stroke-width="74" stroke-linecap="round" stroke-linejoin="round"></path>
-<path d="M404 356 L424 240 L412 140" fill="none" stroke="#FFC917" stroke-width="61" stroke-linecap="round" stroke-linejoin="round"></path>
-<path d="M382 168 L444 160" stroke="#111" stroke-width="20"></path><path d="M385 168 L441 160" stroke="#1F6FD6" stroke-width="10"></path>
-<g stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#fff"><path d="M372 128 Q366 74 380 64 L446 60 Q458 66 456 122 Q440 146 404 146 Q380 144 372 128 Z"></path><path d="M396 64 L398 98 M416 62 L418 98 M436 62 L437 98" fill="none"></path><path d="M368 104 Q362 90 380 88 L424 96 Q436 102 428 114 L386 120 Q372 118 368 104 Z"></path></g>
+<path d="M404 356 L424 240 L412 140" fill="none" stroke="#111" stroke-width="74" stroke-linecap="round" stroke-linejoin="round">
+</path>
+<path d="M404 356 L424 240 L412 140" fill="none" stroke="#FFC917" stroke-width="61" stroke-linecap="round" stroke-linejoin="round">
+</path>
+<path d="M382 168 L444 160" stroke="#111" stroke-width="20"></path><path d="M385 168 L441 160" stroke="#1F6FD6" stroke-width="10">
+</path>
+<g stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#fff">
+<path d="M372 128 Q366 74 380 64 L446 60 Q458 66 456 122 Q440 146 404 146 Q380 144 372 128 Z"></path>
+<path d="M396 64 L398 98 M416 62 L418 98 M436 62 L437 98" fill="none"></path>
+<path d="M368 104 Q362 90 380 88 L424 96 Q436 102 428 114 L386 120 Q372 118 368 104 Z"></path>
+</g>
 </g>
 <g class="bob">
 <g stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M112 440 C112 340 136 300 196 286 L240 270 L338 270 L382 286 C442 300 466 340 466 440 Z" fill="#FFC917"></path>
-<path d="M196 288 L226 278 L262 420 L226 420 Z M382 288 L352 278 L316 420 L352 420 Z" fill="#1F6FD6"></path>
-<path d="M228 258 L350 258 L346 296 Q289 318 232 296 Z" fill="#111"></path><path d="M289 312 L289 420" fill="none"></path>
+<path d="M112 440 C112 340 136 300 196 286 L240 270 L338 270 L382 286 C442 300 466 340 466 440 Z" fill="#FFC917">
+</path>
+<path d="M196 288 L226 278 L262 420 L226 420 Z M382 288 L352 278 L316 420 L352 420 Z" fill="#1F6FD6">
+</path>
+<path d="M228 258 L350 258 L346 296 Q289 318 232 296 Z" fill="#111"></path><path d="M289 312 L289 420" fill="none">
+</path>
 </g>
 <g stroke="#111" stroke-width="7" stroke-linejoin="round">
-<path d="M184 196 C176 92 226 48 289 48 C352 48 402 92 394 196 C392 244 372 276 340 282 L238 282 C206 276 186 244 184 196 Z" fill="#1F6FD6"></path>
-<path d="M262 50 L316 50 L322 140 L256 140 Z" fill="#fff"></path>
-<path d="M190 226 Q289 262 388 226 Q382 268 340 282 L238 282 Q196 268 190 226 Z" fill="#fff"></path>
-<path d="M206 150 L372 150 Q384 152 380 170 L374 196 Q372 206 358 206 L220 206 Q206 206 204 196 L198 170 Q196 152 206 150 Z" fill="#C98A5B"></path>
+<path d="M184 196 C176 92 226 48 289 48 C352 48 402 92 394 196 C392 244 372 276 340 282 L238 282 C206 276 186 244 184 196 Z" fill="#1F6FD6">
+</path>
+<path d="M262 50 L316 50 L322 140 L256 140 Z" fill="#fff">
+</path>
+<path d="M190 226 Q289 262 388 226 Q382 268 340 282 L238 282 Q196 268 190 226 Z" fill="#fff">
+</path>
+<path d="M206 150 L372 150 Q384 152 380 170 L374 196 Q372 206 358 206 L220 206 Q206 206 204 196 L198 170 Q196 152 206 150 Z" fill="#C98A5B">
+</path>
 </g>
 <g clip-path="url(#face)">
-<g stroke="#111" stroke-linecap="round"><g class="eye"><ellipse cx="252" cy="182" rx="18" ry="14" fill="#fff" stroke-width="5"></ellipse><ellipse cx="326" cy="182" rx="18" ry="14" fill="#fff" stroke-width="5"></ellipse><circle cx="257" cy="181" r="6.5" fill="#111" stroke="none"></circle><circle cx="321" cy="181" r="6.5" fill="#111" stroke="none"></circle></g><path d="M226 158 L268 168 M352 158 L310 168" fill="none" stroke-width="10"></path></g>
+<g stroke="#111" stroke-linecap="round"><g class="eye">
+<ellipse cx="252" cy="182" rx="18" ry="14" fill="#fff" stroke-width="5"></ellipse>
+<ellipse cx="326" cy="182" rx="18" ry="14" fill="#fff" stroke-width="5"></ellipse>
+<circle cx="257" cy="181" r="6.5" fill="#111" stroke="none"></circle><circle cx="321" cy="181" r="6.5" fill="#111" stroke="none"></circle>
+</g><path d="M226 158 L268 168 M352 158 L310 168" fill="none" stroke-width="10"></path></g>
 </g>
-<g class="visor"><path d="M202 146 L376 146 Q390 148 385 170 L378 200 Q375 211 358 211 L220 211 Q203 211 200 200 L193 170 Q188 148 202 146 Z" fill="#23222E" stroke="#111" stroke-width="7" stroke-linejoin="round"></path><path d="M218 158 L256 158 L238 200 L214 200 Z M270 158 L286 158 L268 200 L252 200 Z" fill="#7C8BB0"></path></g>
-<circle cx="194" cy="176" r="11" fill="#FFC917" stroke="#111" stroke-width="5"></circle><circle cx="384" cy="176" r="11" fill="#FFC917" stroke="#111" stroke-width="5"></circle>
+<g class="visor">
+<path d="M202 146 L376 146 Q390 148 385 170 L378 200 Q375 211 358 211 L220 211 Q203 211 200 200 L193 170 Q188 148 202 146 Z" fill="#23222E" stroke="#111" stroke-width="7" stroke-linejoin="round">
+</path><path d="M218 158 L256 158 L238 200 L214 200 Z M270 158 L286 158 L268 200 L252 200 Z" fill="#7C8BB0"></path>
+</g>
+<circle cx="194" cy="176" r="11" fill="#FFC917" stroke="#111" stroke-width="5"></circle>
+<circle cx="384" cy="176" r="11" fill="#FFC917" stroke="#111" stroke-width="5">
+</circle>
 <path d="M252 246 L326 246 M260 262 L318 262" stroke="#111" stroke-width="7" stroke-linecap="round"></path>
 </g>
 </g>
 </svg>
-<div style="position:absolute;left:28px;top:20px"><h1 style="font-size:46px;line-height:.92;letter-spacing:-.5px">POLE<br>LEGENDS</h1><div style="font-size:19px;font-weight:700;margin-top:5px">Grand Prix racing arcade</div>
-<nav aria-label="Main menu"><button class="item sel" data-go="teams"><i>01</i>QUICK RACE</button><button class="item" data-mode="gp"><i>02</i>CHAMPIONSHIP</button><button class="item" data-mode="car"><i>03</i>DRIVER CAREER</button><button class="item" data-go="opts"><i>04</i>OPTIONS</button></nav></div></section>
-<section class="scr" id="teams"><button class="back bx" data-go="menu" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 class="ttl">PICK YOUR TEAM</h1><div id="tm"></div></section>
-<section class="scr" id="setup"><button class="back bx" data-go="teams" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 class="ttl">RACE SETUP</h1><div id="su"></div></section>
-<section class="scr" id="pick"><button class="back bx" id="pkb" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 class="ttl">PICK A TRACK</h1><div id="pk"></div></section>
-<section class="scr" id="opts"><button class="back bx" data-go="menu" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 class="ttl" id="ot">OPTIONS</h1><nav id="tabs" aria-label="Option groups"></nav><div id="pane"></div></section>
-<section class="scr" id="comp"><button class="back bx" data-go="menu" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 class="ttl" id="ct"></h1><div id="tabbar"></div><div id="cbody"></div></section>
+<div style="position:absolute;left:28px;top:20px"><h1 style="font-size:46px;line-height:.92;letter-spacing:-.5px">POLE<br>LEGENDS</h1><div
+style="font-size:19px;font-weight:700;margin-top:5px">Grand Prix racing arcade</div>
+<nav aria-label="Main menu"><button class="item sel" data-go="teams"><i>01</i>QUICK RACE</button><button
+class="item" data-mode="gp"><i>02</i>CHAMPIONSHIP</button><button class="item" data-mode="car"><i>03</i>DRIVER CAREER</button><button
+class="item" data-go="opts"><i>04</i>OPTIONS</button></nav></div></section>
+<section class="scr" id="teams"><button class="back bx" data-go="menu" aria-label="Back"><svg
+aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+<path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1
+class="ttl">PICK YOUR TEAM</h1><div id="tm"></div></section>
+<section class="scr" id="setup"><button class="back bx" data-go="teams" aria-label="Back"><svg
+aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+<path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1
+class="ttl">RACE SETUP</h1><div id="su"></div></section>
+<section class="scr" id="pick"><button class="back bx" id="pkb" aria-label="Back"><svg
+aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+<path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1
+class="ttl">PICK A TRACK</h1><div id="pk"></div></section>
+<section class="scr" id="opts"><button class="back bx" data-go="menu" aria-label="Back"><svg
+aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+<path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1
+class="ttl" id="ot">OPTIONS</h1><nav id="tabs" aria-label="Option groups"></nav><div id="pane"></div></section>
+<section class="scr" id="comp"><button class="back bx" data-go="menu" aria-label="Back"><svg
+aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+<path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1
+class="ttl" id="ct"></h1><div id="tabbar"></div><div id="cbody"></div></section>
 <section class="scr" id="race"><div id="cv"></div><div id="hud">
 <div id="zone"></div><ol id="tow" class="sk"></ol>
 <div id="brd" class="px"><b id="hp">P1</b><span id="hl">LAP 1/5</span><em id="hg"></em></div>
 <svg id="mm" aria-hidden="true" viewBox="-7 -7 114 78"></svg>
 <button id="pz" aria-label="Pause"><i></i><i></i></button>
-<div id="str"><button class="pb" id="sl" aria-label="Steer left"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M5 0h2v8H5V7H4V6H3V5H2V3h1V2h1V1h1z" fill="#14121C"/></svg></button><button class="pb" id="sr" aria-label="Steer right"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M1 0h2v1h1v1h1v1h1v2H5v1H4v1H3v1H1z" fill="#14121C"/></svg></button></div>
+<div id="str"><button class="pb" id="sl" aria-label="Steer left"><svg
+aria-hidden="true" width="34" height="34" viewBox="0 0 8 8" shape-rendering="crispEdges">
+<path d="M5 0h2v8H5V7H4V6H3V5H2V3h1V2h1V1h1z" fill="#14121C"/></svg></button><button class="pb" id="sr" aria-label="Steer right"><svg
+aria-hidden="true" width="34" height="34" viewBox="0 0 8 8" shape-rendering="crispEdges">
+<path d="M1 0h2v1h1v1h1v1h1v2H5v1H4v1H3v1H1z" fill="#14121C"/></svg></button></div>
 <div id="dash" class="sk"><span id="spd">0 KM/H</span><span id="tyl">TYRE</span><u><i id="tyb"></i></u><span>BATT</span><u><i id="bab"></i></u></div>
-<div id="pads" class="px"><button class="pb" id="b1">BRAKE</button><button class="pb" id="b2">PIT</button><button class="pb" id="b3">BOOST</button><button class="pb" id="b4"><span>OVER<br>TAKE</span></button></div>
+<div id="pads" class="px"><button class="pb" id="b1">BRAKE</button><button class="pb" id="b2">PIT</button><button
+class="pb" id="b3">BOOST</button><button class="pb" id="b4"><span>OVER<br>TAKE</span></button></div>
 <div id="revs" class="px"><span>HOLD THE YELLOW BUTTON</span><u><i></i><b></b></u></div>
-<div id="pit" class="px"><div id="pw"><i>FL</i><i>FR</i><i>RL</i><i>RR</i></div><div id="pt"><b>PIT STOP</b><span>0.0s</span></div><div id="pn"><span>TAP IN THE GREEN</span><u><i class="y"></i><i class="g"></i><b></b></u></div><button class="pb" id="ptap">TAP</button></div>
-<div id="flag" class="px"></div><div id="sec" class="sk"><u><i></i><i></i><i></i></u><span></span></div><div id="radio" class="sk"><canvas id="rf" width="24" height="24"></canvas><span id="rt"></span></div><div id="rep" class="px"><b>REPLAY</b><span></span></div><div id="msg" class="px" role="status"></div><div id="ban" class="px"></div><div id="sub" class="px"></div><button id="skip" class="px"><span>CONTINUE</span></button></div>
-<div class="ov" id="pause"><div class="card"><h2>PAUSED</h2><button class="cta" id="pres">Resume</button><button class="bx" id="prest">Restart</button><button class="bx" id="pcam">Camera</button><button class="bx" id="pset">Settings</button><button class="bx" id="phelp">How to play</button><button class="bx" id="pquit">Quit race</button></div><div class="card rc" role="alertdialog" aria-labelledby="rt" aria-describedby="rd"><h2 id="rt">RESTART?</h2><p id="rd">Everything in this race so far will be lost.</p><button class="bx" id="rno">No, go back</button><button class="cta" id="ryes">Yes, restart</button></div></div>
-<div class="ov" id="help"><div class="card"><h2>HOW TO PLAY</h2><div class="how"><div><h3>Start</h3><p>Hold the yellow button and the bar climbs, let go and it falls. Keep it in the green box. The car leaves by itself when the five red lights go out, and the further from the box, the worse the start.</p></div><div><h3>Drive</h3><p>The car speeds up by itself. Steer into the bend, because it pulls you to the outside. Tap BRAKE for a light touch, hold it to brake hard. It flashes when it is time to brake. Brake help has four levels in Options.</p></div><div><h3>Overtake</h3><p>BOOST uses the battery, braking fills it. OVERTAKE lights up when a rival is close ahead. Sit behind a car for extra speed.</p></div><div><h3>Pits</h3><p>Tyres wear out. Tap PIT to choose new ones, you stop at the end of the lap. Then tap four times in the green. A hard hit breaks the front wing, and a stop fits a new one.</p></div></div><button class="cta" id="hgo">DRIVE</button><span class="kb">Keyboard: arrows or A D, S brake, Space boost, E overtake, Q pit</span></div></div></section>
-<section class="scr" id="end"><div class="sc"><h1 id="eh"></h1><p id="ep"></p></div><div id="stats"></div><div class="bt" id="eq"><button class="bx" data-go="menu">Menu</button><button class="cta" id="again">RACE AGAIN</button><button class="bx" data-go="setup">Change setup</button></div><div class="bt" id="ec"><button class="cta" id="econt">CONTINUE</button></div></section>
+<div id="pit" class="px"><div id="pw"><i>FL</i><i>FR</i><i>RL</i><i>RR</i></div><div id="pt"><b>PIT STOP</b><span>0.0s</span></div><div
+id="pn"><span>TAP IN THE GREEN</span><u><i class="y"></i><i class="g"></i><b></b></u></div><button class="pb" id="ptap">TAP</button></div>
+<div id="flag" class="px"></div><div id="sec" class="sk"><u><i></i><i></i><i></i></u><span></span></div><div id="radio" class="sk"><canvas
+id="rf" width="24" height="24"></canvas><span id="rt"></span></div><div id="rep" class="px"><b>REPLAY</b><span></span></div><div
+id="msg" class="px" role="status"></div><div id="ban" class="px"></div><div id="sub" class="px"></div><button id="skip" class="px"><span>CONTINUE</span></button></div>
+<div class="ov" id="pause"><div class="card"><h2>PAUSED</h2><button class="cta" id="pres">Resume</button><button
+class="bx" id="prest">Restart</button><button class="bx" id="pcam">Camera</button><button class="bx" id="pset">Settings</button><button
+class="bx" id="phelp">How to play</button><button class="bx" id="pquit">Quit race</button></div><div
+class="card rc" role="alertdialog" aria-labelledby="rt" aria-describedby="rd"><h2 id="rt">RESTART?</h2><p
+id="rd">Everything in this race so far will be lost.</p><button class="bx" id="rno">No, go back</button><button
+class="cta" id="ryes">Yes, restart</button></div></div>
+<div class="ov" id="help"><div class="card"><h2>HOW TO PLAY</h2><div class="how"><div><h3>Start</h3><p>Hold the yellow button and the bar climbs, let go and it falls. Keep it in the green box. The car leaves by itself when the five red lights go out, and the further from the box, the worse the start.</p></div><div><h3>Drive</h3><p>The car speeds up by itself. Steer into the bend, because it pulls you to the outside. Tap BRAKE for a light touch, hold it to brake hard. It flashes when it is time to brake. Brake help has four levels in Options.</p></div><div><h3>Overtake</h3><p>BOOST uses the battery, braking fills it. OVERTAKE lights up when a rival is close ahead. Sit behind a car for extra speed.</p></div><div><h3>Pits</h3><p>Tyres wear out. Tap PIT to choose new ones, you stop at the end of the lap. Then tap four times in the green. A hard hit breaks the front wing, and a stop fits a new one.</p></div></div><button
+class="cta" id="hgo">DRIVE</button><span
+class="kb">Keyboard: arrows or A D, S brake, Space boost, E overtake, Q pit</span></div></div></section>
+<section class="scr" id="end"><div class="sc"><h1 id="eh"></h1><p id="ep"></p></div><div id="stats"></div><div class="bt" id="eq"><button
+class="bx" data-go="menu">Menu</button><button class="cta" id="again">RACE AGAIN</button><button
+class="bx" data-go="setup">Change setup</button></div><div class="bt" id="ec"><button
+class="cta" id="econt">CONTINUE</button></div></section>
 <div id="toast" role="status"></div>
 </div>
+<script src="js/game.js"></script>
 <script src="js/data.js"></script>
 <script src="js/track.js"></script>
 <script src="js/race.js"></script>
@@ -117,12 +220,12 @@
 <script src="js/fx.js"></script>
 <script src="js/tv.js"></script>
 <script src="js/audio.js"></script>
-<script src="js/store.js"></script>
+<script src="shared/store.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/modes.js"></script>
 <script>PL.ui.init();</script>
-<script src="js/pads.js"></script>
-<script src="js/app.js"></script>
+<script src="shared/pads.js"></script>
+<script src="shared/app.js"></script>
 <script src="../offline.js"></script>
 </body>
 </html>

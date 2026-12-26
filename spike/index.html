@@ -7,51 +7,156 @@
 <meta name="claude:search" content="Spike Legends is a playable pixel-art volleyball arcade game for a phone held sideways. Quick matches between 32 men's and 32 women's national teams, the 2027 World Cups with their real pools, and a player career. A menu drawn as the court seen from above, 8-bit matches seen from behind your team or from the side.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="../fonts/f.css">
+<link rel="stylesheet" href="shared/base.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="shared/pads.css">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icon-app.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 <div id="stage">
-<section class="scr on" id="menu"><div class="mscene"><h1 class="vh">Spike Legends</h1><svg class="mbg" aria-hidden="true" width="844" height="390" viewBox="0 0 844 390"><rect x="-100" y="-60" width="1050" height="520" fill="#1F6FD6"/><rect x="28" y="28" width="788" height="334" fill="#F28A2E" stroke="#fff" stroke-width="8"/><path d="M236 32V358" stroke="#fff" stroke-width="7"/><g transform="translate(52 0)"><text x="0" y="112" font-size="58" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#fff" text-anchor="start" stroke="#111" stroke-width="11" paint-order="stroke" stroke-linejoin="round" >SPIKE</text><text x="0" y="162" font-size="43" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#fff" text-anchor="start" stroke="#111" stroke-width="11" paint-order="stroke" stroke-linejoin="round" >LEGENDS</text></g><text x="54" y="196" font-size="20" font-family="'Barlow Semi Condensed','Arial Narrow',sans-serif" font-weight="700" fill="#111" text-anchor="start" >World Cup volleyball arcade</text><g class="m-pt" style="--i:0"><ellipse cx="115" cy="317" rx="33" ry="22" fill="#111" opacity=".25"/><g transform="translate(106 304) rotate(90)" stroke="#111" stroke-linejoin="round" stroke-linecap="round"><path d="M-26 0 L-34 -26 M26 0 L34 -26" stroke-width="17"/><path d="M-26 0 L-34 -26 M26 0 L34 -26" stroke="#C98A5B" stroke-width="9"/><ellipse rx="33" ry="17" fill="#FFC917" stroke-width="4"/><circle cy="-3" r="14" fill="#2A1A12" stroke-width="4"/><path d="M-6 -9 q6 -5 12 0" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/></g></g><g class="m-pt" style="--i:1"><ellipse cx="205" cy="281" rx="33" ry="22" fill="#111" opacity=".25"/><g transform="translate(196 268) rotate(90)" stroke="#111" stroke-linejoin="round" stroke-linecap="round"><path d="M-26 0 L-34 -26 M26 0 L34 -26" stroke-width="17"/><path d="M-26 0 L-34 -26 M26 0 L34 -26" stroke="#F0B283" stroke-width="9"/><ellipse rx="33" ry="17" fill="#FFC917" stroke-width="4"/><circle cy="-3" r="14" fill="#8A4B24" stroke-width="4"/><path d="M-6 -9 q6 -5 12 0" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/></g></g><g class="m-pt" style="--i:2"><ellipse cx="293" cy="323" rx="33" ry="22" fill="#111" opacity=".25"/><g transform="translate(284 310) rotate(90)" stroke="#111" stroke-linejoin="round" stroke-linecap="round"><path d="M-26 0 L-34 -26 M26 0 L34 -26" stroke-width="17"/><path d="M-26 0 L-34 -26 M26 0 L34 -26" stroke="#8F5A3A" stroke-width="9"/><ellipse rx="33" ry="17" fill="#FFC917" stroke-width="4"/><circle cy="-3" r="14" fill="#111" stroke-width="4"/><path d="M-6 -9 q6 -5 12 0" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/></g></g></svg>
-<nav aria-label="Main menu"><button class="mi sel" data-go="teams" aria-label="Quick match" style="left:344px;top:32px;width:240px;height:163px"><svg aria-hidden="true" width="240" height="163" viewBox="0 0 240 163"><rect class="m-f m-zn" width="240" height="163"/><g transform="translate(190 48) scale(.95)"><g class="m-ic"><path d="M8 -36L-22 6H-4L-10 34L22 -8H4Z" fill="#FFC917" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g></g><text x="32" y="108" font-size="30" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#111" text-anchor="start" >QUICK</text><text x="32" y="140" font-size="30" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#111" text-anchor="start" >MATCH</text></svg></button><button class="mi" data-mode="cup" aria-label="World cup" style="left:584px;top:32px;width:228px;height:163px"><svg aria-hidden="true" width="228" height="163" viewBox="0 0 228 163"><rect class="m-f m-zn" width="228" height="163"/><g transform="translate(178 48) scale(.95)"><g class="m-ic"><g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M-22 -28H22V-8Q22 18 0 20Q-22 18 -22 -8Z" fill="#FFC917"/><path d="M-22 -20H-36Q-36 0 -20 2M22 -20H36Q36 0 20 2" fill="none"/><path d="M0 20V32M-16 34H16" stroke-width="7"/></g></g></g><text x="22" y="108" font-size="30" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#111" text-anchor="start" >WORLD</text><text x="22" y="140" font-size="30" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#111" text-anchor="start" >CUP</text></svg></button><button class="mi" data-mode="car" aria-label="Player career" style="left:344px;top:195px;width:240px;height:163px"><svg aria-hidden="true" width="240" height="163" viewBox="0 0 240 163"><rect class="m-f m-zn" width="240" height="163"/><g transform="translate(190 48) scale(.95)"><g class="m-ic"><path d="M0 -36L10 -12L36 -11L15 5L23 30L0 15L-23 30L-15 5L-36 -11L-10 -12Z" fill="#FFC917" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g></g><text x="32" y="108" font-size="30" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#111" text-anchor="start" >PLAYER</text><text x="32" y="140" font-size="30" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#111" text-anchor="start" >CAREER</text></svg></button><button class="mi" data-go="opts" aria-label="Options" style="left:584px;top:195px;width:228px;height:163px"><svg aria-hidden="true" width="228" height="163" viewBox="0 0 228 163"><rect class="m-f m-zn" width="228" height="163"/><g transform="translate(178 48) scale(.95)"><g class="m-ic"><g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(0)"/><rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(45)"/><rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(90)"/><rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(135)"/><rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(180)"/><rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(225)"/><rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(270)"/><rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(315)"/><circle r="24" fill="#FFC917"/><circle r="9" fill="#F28A2E"/></g></g></g><text x="22" y="140" font-size="30" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#111" text-anchor="start" >OPTIONS</text></svg></button></nav><svg class="mfr" aria-hidden="true" width="844" height="390" viewBox="0 0 844 390"><path d="M584 32V358M344 195H812" stroke="#fff" stroke-width="7"/><path d="M340 -60V450" stroke="#111" stroke-width="26"/><path d="M340 -60V450" stroke="#fff" stroke-width="15"/><path d="M340 12V380" stroke="#111" stroke-width="15" stroke-dasharray="3 9"/><circle cx="340" cy="10" r="13" fill="#FFC917" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="340" cy="380" r="13" fill="#FFC917" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path id="marc" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="4 15" stroke-linecap="round"/></svg><div id="mball"><svg class="mfr" aria-hidden="true" width="2" height="2"><ellipse cx="13" cy="20" rx="30" ry="27" fill="#111" opacity=".28"/><g class="m-mb"><g transform="scale(0.33)"><circle r="92" fill="#FFC917" stroke="#111" stroke-width="13"/><g stroke="#111" stroke-width="9" stroke-linejoin="round" fill="#1450A3"><path d="M0 0 C22 -34 22 -66 4 -92 A92 92 0 0 1 46 -80 C56 -48 46 -12 26 15 Z" transform="rotate(0)"/><path d="M0 0 C22 -34 22 -66 4 -92 A92 92 0 0 1 46 -80 C56 -48 46 -12 26 15 Z" transform="rotate(120)"/><path d="M0 0 C22 -34 22 -66 4 -92 A92 92 0 0 1 46 -80 C56 -48 46 -12 26 15 Z" transform="rotate(240)"/></g></g></g></svg></div></div></section>
-<section class="scr" id="teams"><button class="back bx" data-go="menu" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 class="ttl">PICK YOUR NATIONS</h1><div class="tg"><span class="seg" id="gen"></span></div>
-<div class="side" id="home" style="left:28px" aria-label="Your team"></div><div class="side" id="away" style="right:28px" aria-label="Opponent"></div>
-<svg role="img" aria-label="versus" width="96" height="96" viewBox="0 0 96 96" style="position:absolute;left:50%;margin-left:-48px;top:122px"><path d="M48 3 L58 20 L76 12 L76 32 L93 38 L80 52 L90 70 L70 70 L64 90 L48 78 L32 90 L26 70 L6 70 L16 52 L3 38 L20 32 L20 12 L38 20 Z" fill="#D8352A" stroke="#111" stroke-width="5" stroke-linejoin="round"/><text x="48" y="58" text-anchor="middle" font-family="Bowlby One, Impact, sans-serif" font-size="26" fill="#fff">VS</text></svg>
+<section class="scr on" id="menu"><div class="mscene"><h1 class="vh">Spike Legends</h1><svg
+class="mbg" aria-hidden="true" width="844" height="390" viewBox="0 0 844 390">
+<rect x="-100" y="-60" width="1050" height="520" fill="#1F6FD6"/>
+<rect x="28" y="28" width="788" height="334" fill="#F28A2E" stroke="#fff" stroke-width="8"/>
+<path d="M236 32V358" stroke="#fff" stroke-width="7"/><g transform="translate(52 0)">
+<text x="0" y="112" font-size="58" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#fff" text-anchor="start" stroke="#111" stroke-width="11" paint-order="stroke" stroke-linejoin="round" >SPIKE</text>
+<text x="0" y="162" font-size="43" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#fff" text-anchor="start" stroke="#111" stroke-width="11" paint-order="stroke" stroke-linejoin="round" >LEGENDS</text>
+</g>
+<text x="54" y="196" font-size="20" font-family="'Barlow Semi Condensed','Arial Narrow',sans-serif" font-weight="700" fill="#111" text-anchor="start" >World Cup volleyball arcade</text>
+<g class="m-pt" style="--i:0"><ellipse cx="115" cy="317" rx="33" ry="22" fill="#111" opacity=".25"/>
+<g transform="translate(106 304) rotate(90)" stroke="#111" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-26 0 L-34 -26 M26 0 L34 -26" stroke-width="17"/><path d="M-26 0 L-34 -26 M26 0 L34 -26" stroke="#C98A5B" stroke-width="9"/>
+<ellipse rx="33" ry="17" fill="#FFC917" stroke-width="4"/><circle cy="-3" r="14" fill="#2A1A12" stroke-width="4"/>
+<path d="M-6 -9 q6 -5 12 0" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/></g></g><g class="m-pt" style="--i:1">
+<ellipse cx="205" cy="281" rx="33" ry="22" fill="#111" opacity=".25"/>
+<g transform="translate(196 268) rotate(90)" stroke="#111" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-26 0 L-34 -26 M26 0 L34 -26" stroke-width="17"/><path d="M-26 0 L-34 -26 M26 0 L34 -26" stroke="#F0B283" stroke-width="9"/>
+<ellipse rx="33" ry="17" fill="#FFC917" stroke-width="4"/><circle cy="-3" r="14" fill="#8A4B24" stroke-width="4"/>
+<path d="M-6 -9 q6 -5 12 0" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/></g></g><g class="m-pt" style="--i:2">
+<ellipse cx="293" cy="323" rx="33" ry="22" fill="#111" opacity=".25"/>
+<g transform="translate(284 310) rotate(90)" stroke="#111" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-26 0 L-34 -26 M26 0 L34 -26" stroke-width="17"/><path d="M-26 0 L-34 -26 M26 0 L34 -26" stroke="#8F5A3A" stroke-width="9"/>
+<ellipse rx="33" ry="17" fill="#FFC917" stroke-width="4"/><circle cy="-3" r="14" fill="#111" stroke-width="4"/>
+<path d="M-6 -9 q6 -5 12 0" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/></g></g></svg>
+<nav aria-label="Main menu"><button
+class="mi sel" data-go="teams" aria-label="Quick match" style="left:344px;top:32px;width:240px;height:163px"><svg
+aria-hidden="true" width="240" height="163" viewBox="0 0 240 163"><rect class="m-f m-zn" width="240" height="163"/>
+<g transform="translate(190 48) scale(.95)"><g class="m-ic">
+<path d="M8 -36L-22 6H-4L-10 34L22 -8H4Z" fill="#FFC917" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g>
+</g>
+<text x="32" y="108" font-size="30" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#111" text-anchor="start" >QUICK</text>
+<text x="32" y="140" font-size="30" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#111" text-anchor="start" >MATCH</text>
+</svg></button><button class="mi" data-mode="cup" aria-label="World cup" style="left:584px;top:32px;width:228px;height:163px"><svg
+aria-hidden="true" width="228" height="163" viewBox="0 0 228 163"><rect class="m-f m-zn" width="228" height="163"/>
+<g transform="translate(178 48) scale(.95)"><g class="m-ic">
+<g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-22 -28H22V-8Q22 18 0 20Q-22 18 -22 -8Z" fill="#FFC917"/><path d="M-22 -20H-36Q-36 0 -20 2M22 -20H36Q36 0 20 2" fill="none"/>
+<path d="M0 20V32M-16 34H16" stroke-width="7"/></g></g></g>
+<text x="22" y="108" font-size="30" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#111" text-anchor="start" >WORLD</text>
+<text x="22" y="140" font-size="30" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#111" text-anchor="start" >CUP</text>
+</svg></button><button class="mi" data-mode="car" aria-label="Player career" style="left:344px;top:195px;width:240px;height:163px"><svg
+aria-hidden="true" width="240" height="163" viewBox="0 0 240 163"><rect class="m-f m-zn" width="240" height="163"/>
+<g transform="translate(190 48) scale(.95)"><g class="m-ic">
+<path d="M0 -36L10 -12L36 -11L15 5L23 30L0 15L-23 30L-15 5L-36 -11L-10 -12Z" fill="#FFC917" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</g></g>
+<text x="32" y="108" font-size="30" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#111" text-anchor="start" >PLAYER</text>
+<text x="32" y="140" font-size="30" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#111" text-anchor="start" >CAREER</text>
+</svg></button><button class="mi" data-go="opts" aria-label="Options" style="left:584px;top:195px;width:228px;height:163px"><svg
+aria-hidden="true" width="228" height="163" viewBox="0 0 228 163"><rect class="m-f m-zn" width="228" height="163"/>
+<g transform="translate(178 48) scale(.95)"><g class="m-ic">
+<g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(0)"/>
+<rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(45)"/>
+<rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(90)"/>
+<rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(135)"/>
+<rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(180)"/>
+<rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(225)"/>
+<rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(270)"/>
+<rect x="-6" y="-35" width="12" height="16" rx="2" fill="#FFC917" transform="rotate(315)"/><circle r="24" fill="#FFC917"/>
+<circle r="9" fill="#F28A2E"/></g></g></g>
+<text x="22" y="140" font-size="30" font-family="'Dela Gothic One',Impact,sans-serif" font-weight="400" fill="#111" text-anchor="start" >OPTIONS</text>
+</svg></button></nav><svg class="mfr" aria-hidden="true" width="844" height="390" viewBox="0 0 844 390">
+<path d="M584 32V358M344 195H812" stroke="#fff" stroke-width="7"/><path d="M340 -60V450" stroke="#111" stroke-width="26"/>
+<path d="M340 -60V450" stroke="#fff" stroke-width="15"/><path d="M340 12V380" stroke="#111" stroke-width="15" stroke-dasharray="3 9"/>
+<circle cx="340" cy="10" r="13" fill="#FFC917" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="340" cy="380" r="13" fill="#FFC917" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path id="marc" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="4 15" stroke-linecap="round"/></svg><div id="mball"><svg
+class="mfr" aria-hidden="true" width="2" height="2"><ellipse cx="13" cy="20" rx="30" ry="27" fill="#111" opacity=".28"/>
+<g class="m-mb"><g transform="scale(0.33)"><circle r="92" fill="#FFC917" stroke="#111" stroke-width="13"/>
+<g stroke="#111" stroke-width="9" stroke-linejoin="round" fill="#1450A3">
+<path d="M0 0 C22 -34 22 -66 4 -92 A92 92 0 0 1 46 -80 C56 -48 46 -12 26 15 Z" transform="rotate(0)"/>
+<path d="M0 0 C22 -34 22 -66 4 -92 A92 92 0 0 1 46 -80 C56 -48 46 -12 26 15 Z" transform="rotate(120)"/>
+<path d="M0 0 C22 -34 22 -66 4 -92 A92 92 0 0 1 46 -80 C56 -48 46 -12 26 15 Z" transform="rotate(240)"/></g></g></g></svg></div></div></section>
+<section class="scr" id="teams"><button class="back bx" data-go="menu" aria-label="Back"><svg
+aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+<path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1
+class="ttl">PICK YOUR NATIONS</h1><div class="tg"><span class="seg" id="gen"></span></div>
+<div class="side" id="home" style="left:28px" aria-label="Your team"></div><div
+class="side" id="away" style="right:28px" aria-label="Opponent"></div>
+<svg role="img" aria-label="versus" width="96" height="96" viewBox="0 0 96 96" style="position:absolute;left:50%;margin-left:-48px;top:122px">
+<path d="M48 3 L58 20 L76 12 L76 32 L93 38 L80 52 L90 70 L70 70 L64 90 L48 78 L32 90 L26 70 L6 70 L16 52 L3 38 L20 32 L20 12 L38 20
+Z" fill="#D8352A" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+<text x="48" y="58" text-anchor="middle" font-family="Bowlby One, Impact, sans-serif" font-size="26" fill="#fff">VS</text></svg>
 <p id="rec" style="position:absolute;left:28px;top:320px;width:240px;margin:0;font-size:16px;line-height:1.25"></p>
 <button class="cta" id="go" style="position:absolute;left:50%;margin-left:-125px;top:320px;width:250px;height:54px">SERVE</button>
 <button class="bx" id="tolu" style="position:absolute;right:28px;top:323px;height:48px;padding:0 18px;font-size:19px">Edit line-up</button></section>
-<section class="scr" id="lineup"><button class="back bx" id="luback" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 class="ttl" id="lt"></h1><div class="tg"><span id="lh" style="font-size:17px;font-weight:700"></span><button class="bx" id="lreset" style="height:46px;padding:0 16px">Best six</button></div><div class="court" id="court"></div><div id="bench"></div></section>
-<section class="scr" id="opts"><button class="back bx" data-go="menu" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 class="ttl">OPTIONS</h1><nav id="tabs" aria-label="Option groups"></nav><div id="pane"></div></section>
-<section class="scr" id="comp"><button class="back bx" data-go="menu" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 class="ttl" id="ct"></h1><div id="tabbar"></div><div id="cbody"></div></section>
+<section class="scr" id="lineup"><button class="back bx" id="luback" aria-label="Back"><svg
+aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+<path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1
+class="ttl" id="lt"></h1><div class="tg"><span id="lh" style="font-size:17px;font-weight:700"></span><button
+class="bx" id="lreset" style="height:46px;padding:0 16px">Best six</button></div><div class="court" id="court"></div><div
+id="bench"></div></section>
+<section class="scr" id="opts"><button class="back bx" data-go="menu" aria-label="Back"><svg
+aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+<path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1
+class="ttl">OPTIONS</h1><nav id="tabs" aria-label="Option groups"></nav><div id="pane"></div></section>
+<section class="scr" id="comp"><button class="back bx" data-go="menu" aria-label="Back"><svg
+aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+<path d="M21 12 L4 12 M11 4 L3 12 L11 20" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1
+class="ttl" id="ct"></h1><div id="tabbar"></div><div id="cbody"></div></section>
 <section class="scr" id="match"><div id="cv"></div><div id="hud"><div id="zone"></div>
-<svg id="stk" aria-hidden="true" viewBox="0 0 31 31" shape-rendering="crispEdges"><path d="M10 0h11v2h4v2h2v2h2v4h2v11h-2v4h-2v2h-2v2h-4v2H10v-2H6v-2H4v-2H2v-4H0V10h2V6h2V4h2V2h4z" fill="#14121C" opacity=".5"/><g id="knob"><path d="M12 10h7v1h2v2h1v7h-1v2h-2v1h-7v-1h-2v-2H9v-7h1v-2h2z" fill="#14121C"/><path d="M12 11h7v2h2v7h-2v2h-7v-2h-2v-7h2z" fill="#fff"/><path d="M12 20h7v2h-7z" fill="#C9C9D6"/></g></svg>
+<svg id="stk" aria-hidden="true" viewBox="0 0 31 31" shape-rendering="crispEdges">
+<path d="M10 0h11v2h4v2h2v2h2v4h2v11h-2v4h-2v2h-2v2h-4v2H10v-2H6v-2H4v-2H2v-4H0V10h2V6h2V4h2V2h4z" fill="#14121C" opacity=".5"/>
+<g id="knob"><path d="M12 10h7v1h2v2h1v7h-1v2h-2v1h-7v-1h-2v-2H9v-7h1v-2h2z" fill="#14121C"/>
+<path d="M12 11h7v2h2v7h-2v2h-7v-2h-2v-7h2z" fill="#fff"/><path d="M12 20h7v2h-7z" fill="#C9C9D6"/></g></svg>
 <div id="tk" class="sk"><span>TOUCHES</span><div><i></i><i></i><i></i></div></div>
-<div id="board" class="px"><div id="n0"><span></span><b>0</b></div><p><span id="clk">SET 1</span><small id="hf">0 - 0</small></p><div id="n1"><b>0</b><span></span></div></div>
+<div id="board" class="px"><div id="n0"><span></span><b>0</b></div><p><span id="clk">SET 1</span><small id="hf">0 - 0</small></p><div
+id="n1"><b>0</b><span></span></div></div>
 <button id="pz" aria-label="Pause"><i></i><i></i></button>
 <div id="who" class="sk"><div><span id="nm"></span><b id="onf">HEAT</b></div><u><i id="sta"></i></u><u><i id="fir"></i></u></div>
 <div id="pads" class="px"><button class="pb" id="b2">TIP</button><button class="pb" id="b4"><u></u><i></i><span>SERVE</span><small></small></button></div>
-<button id="skip" class="px"><span>CONTINUE</span></button><div id="msg" class="px" role="status"></div><div id="ban" class="px"></div><div id="sub" class="px"></div></div>
-<div class="ov" id="pause"><div class="card"><h2>PAUSED</h2><button class="cta" id="pres">Resume</button><button class="bx" id="prest">Restart match</button><button class="bx" id="pset">Settings</button><button class="bx" id="phelp">How to play</button><button class="bx" id="pquit">Quit match</button></div><div class="card rc" role="alertdialog" aria-labelledby="rt" aria-describedby="rd"><h2 id="rt">RESTART?</h2><p id="rd">Everything in this match so far will be lost.</p><button class="bx" id="rno">No, go back</button><button class="cta" id="ryes">Yes, restart</button></div></div>
-<div class="ov" id="help"><div class="card"><h2>HOW TO PLAY</h2><div class="how"><div><h3>Serve</h3><p>Hold SERVE and let go in the green zone. The stick moves the yellow target. Past the top, the ball goes out.</p></div><div><h3>Receive and set</h3><p>Your player runs to the ring by himself. Tap BUMP when the rings meet, or hold it to DIVE for a far ball. While the pass is in the air, hold SET to change who gets the ball (green arrow), or point with the stick.</p></div><div><h3>Attack</h3><p>Tap SPIKE when the circle closes on the ball. Aim with the stick. TIP drops it short, over the block.</p></div><div><h3>Block</h3><p>When they attack, slide with the stick and tap BLOCK when the circle closes. White ring on the floor: that ball is going out, leave it.</p></div></div><button class="cta" id="hgo">PLAY</button></div></div></section>
-<section class="scr" id="end"><div class="sc"><h1 id="eh"></h1><div class="num" id="en"></div></div><div id="stats"></div><div class="bt" id="eq"><button class="bx" data-go="menu">Menu</button><button class="cta" id="again">REMATCH</button><button class="bx" data-go="teams">Change teams</button></div><div class="bt" id="ec"><button class="cta" id="econt">CONTINUE</button></div></section>
+<button id="skip" class="px"><span>CONTINUE</span></button><div id="msg" class="px" role="status"></div><div id="ban" class="px"></div><div
+id="sub" class="px"></div></div>
+<div class="ov" id="pause"><div class="card"><h2>PAUSED</h2><button class="cta" id="pres">Resume</button><button
+class="bx" id="prest">Restart match</button><button class="bx" id="pset">Settings</button><button class="bx" id="phelp">How to play</button><button
+class="bx" id="pquit">Quit match</button></div><div class="card rc" role="alertdialog" aria-labelledby="rt" aria-describedby="rd"><h2
+id="rt">RESTART?</h2><p id="rd">Everything in this match so far will be lost.</p><button class="bx" id="rno">No, go back</button><button
+class="cta" id="ryes">Yes, restart</button></div></div>
+<div class="ov" id="help"><div class="card"><h2>HOW TO PLAY</h2><div class="how"><div><h3>Serve</h3><p>Hold SERVE and let go in the green zone. The stick moves the yellow target. Past the top, the ball goes out.</p></div><div><h3>Receive and set</h3><p>Your player runs to the ring by himself. Tap BUMP when the rings meet, or hold it to DIVE for a far ball. While the pass is in the air, hold SET to change who gets the ball (green arrow), or point with the stick.</p></div><div><h3>Attack</h3><p>Tap SPIKE when the circle closes on the ball. Aim with the stick. TIP drops it short, over the block.</p></div><div><h3>Block</h3><p>When they attack, slide with the stick and tap BLOCK when the circle closes. White ring on the floor: that ball is going out, leave it.</p></div></div><button
+class="cta" id="hgo">PLAY</button></div></div></section>
+<section class="scr" id="end"><div class="sc"><h1 id="eh"></h1><div class="num" id="en"></div></div><div id="stats"></div><div
+class="bt" id="eq"><button class="bx" data-go="menu">Menu</button><button class="cta" id="again">REMATCH</button><button
+class="bx" data-go="teams">Change teams</button></div><div class="bt" id="ec"><button
+class="cta" id="econt">CONTINUE</button></div></section>
 <div id="toast" role="status"></div>
 </div>
+<script src="js/game.js"></script>
 <script src="js/data.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/comp.js"></script>
-<script src="js/pixel.js"></script>
+<script src="shared/pixel.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/art.js"></script>
 <script src="js/show.js"></script>
-<script src="js/store.js"></script>
+<script src="shared/store.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/modes.js"></script>
 <script>SL.ui.init();</script>
 <script src="js/menu.js"></script>
-<script src="js/pads.js"></script>
-<script src="js/app.js"></script>
+<script src="shared/pads.js"></script>
+<script src="shared/app.js"></script>
 <script src="../offline.js"></script>
 </body>
 </html>

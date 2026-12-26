@@ -77,7 +77,7 @@ def worker(files):
 
 
 games = sorted(os.path.dirname(p) for p in glob.glob('*/index.html'))
-check([g + '/' for g in games] + ['fonts/', 'img/', '.'], ['sw.js'])
+check([g + '/' for g in games] + ['fonts/', 'img/', 'shared/', '.'], ['sw.js'])
 fonts()
 for g in games:
     adapt(g)

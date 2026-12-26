@@ -1,0 +1,60 @@
+/* The visual base of all six Legends games: page, buttons, cards, switches, pause and help windows. Loaded before the game's css/style.css. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#111;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;
+  user-select:none;-webkit-touch-callout:none}
+#stage{position:absolute;left:0;top:0;height:390px;transform-origin:0 0;overflow:hidden;background:#fff;color:var(--k);
+  font:600 18px/1.2 'Barlow Semi Condensed','Arial Narrow',sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:none}
+:focus-visible{outline:3px solid #1E56B0;outline-offset:2px}
+h1,h2,.big{font-family:'Bowlby One',Impact,sans-serif;font-weight:400;margin:0;line-height:1.05}
+.scr{position:absolute;inset:0;background:#fff;display:none}
+.scr.on{display:block}
+.bx{background:#fff;border:3px solid var(--k);border-radius:8px;font-weight:700}
+.bx.on,.cta{background:var(--y)}
+.bx:active,.cta:active{transform:translate(2px,2px)}
+.cta{border:4px solid var(--k);border-radius:10px;box-shadow:4px 4px 0 var(--k);font-family:'Bowlby One',Impact,sans-serif;
+  font-size:24px}
+.back{position:absolute;left:28px;top:14px;width:46px;height:46px;display:grid;place-items:center;padding:0}
+.ttl{position:absolute;left:90px;top:20px;font-size:31px}
+.item i{font-style:normal;width:26px;text-align:left}
+.item small{margin-left:auto;font-size:16px}
+#toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--k);color:#fff;padding:9px 16px;
+  border-radius:8px;font-size:18px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;white-space:nowrap}
+#toast.on{opacity:1}
+#opts nav .on{box-shadow:4px 4px 0 var(--k)}
+#pane{position:absolute;left:236px;right:28px;top:78px;display:flex;flex-direction:column;gap:12px}
+.cams{display:flex;gap:16px}
+.cam{flex:1;min-width:0;padding:0;border:4px solid var(--k);border-radius:10px;overflow:hidden;background:#fff;
+  text-align:left}
+.cam span{display:block;padding:5px 12px 7px;font-size:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;font-size:21px;font-weight:700}
+.seg{display:flex;border:3px solid var(--k);border-radius:8px;overflow:hidden}
+#cv,#cv canvas{position:absolute;left:0;top:0;width:100%!important;height:100%!important;image-rendering:pixelated}
+#pz{right:12px;top:8px;width:46px;height:46px;border:4px solid #14121C;background:#fff;display:flex;align-items:center;
+  justify-content:center;gap:6px;padding:0}
+.pb.dn{box-shadow:inset 4px 4px 0 rgba(0,0,0,.3);transform:translate(1px,2px)}
+#ban.on{display:flex;animation:pop .28s steps(5)}
+@keyframes pop{0%{transform:scaleY(.05)}
+60%{transform:scaleY(1.15)}}
+#sub.on{display:block}
+#msg.on{display:block;animation:pop .2s steps(4)}
+.ov{position:absolute;inset:0;background:rgba(17,17,17,.62);display:none;align-items:center;justify-content:center;
+  z-index:20}
+.ov.on{display:flex}
+.card{background:#fff;color:var(--k);border:4px solid var(--k);border-radius:12px;padding:18px 20px;box-shadow:6px 6px 0 var(--k)}
+#pause .card{width:320px;display:grid;gap:8px;padding:14px 20px}
+#pause h2{font-size:28px}
+#pause .rc,#pause.ask .card{display:none}
+#pause.ask .rc{display:grid}
+#help .card{width:min(740px,95%);padding:12px 20px}
+#help h2{font-size:27px}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin:8px 0 12px}
+.how h3{margin:0 0 3px;font-size:20px}
+.how p{margin:0;font-size:17px;line-height:1.32}
+#help .cta{height:52px;padding:0 26px}
+#end .bt .bx{font-size:19px}
+@keyframes blink{0%,92%,100%{transform:none}
+96%{transform:scaleY(.08)}}
+#menu:not(.on) svg *{animation-play-state:paused}
+button:disabled{opacity:.4;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
