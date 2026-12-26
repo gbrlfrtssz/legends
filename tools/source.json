@@ -43,7 +43,7 @@
   "sfx/try4.mp3": "7feec86e4f96f16d1f58e9c04e7dbfe732f9ccc5e4a5665aef0ffc53461eda68"
  },
  "hoop": {
-  "css/style.css": "ce5ccf72666a7d253712560ae37a67f8d4d245c89840ac7532290b125d9c5b0e",
+  "css/style.css": "673e262325743f90f58400b58d4524a3c540761e10702d79d2da511acf37bd07",
   "icon.png": "05cb6ce602dc0a0407f07b0a241d87cb3fcd63723d39a6dd46b9acd3dc745591",
   "index.html": "69ed1cd5f9dae2ffd136213792e08c61212b08173121109ed64c16ac24b7aedc",
   "js/app.js": "388ffd7308ab139d397235a3c0bb78a6ab7964a553a979dd8f55a4b1fed5580b",
@@ -75,7 +75,7 @@
   "sfx/try4.mp3": "7feec86e4f96f16d1f58e9c04e7dbfe732f9ccc5e4a5665aef0ffc53461eda68"
  },
  "pole": {
-  "css/style.css": "b12c1913160e6f07449aec287d67360e4643f0f8e464f65ce761805c99a8b572",
+  "css/style.css": "3d62e3ad9766733d0d32af6bde051ddf296f46ff20b1e70b1508fc6338e36b8f",
   "icon.png": "085904753cfd8ddaad3edba45f3b00b3da80951962065f2a34973e7a2ce9dde4",
   "index.html": "b111749e89c706b371d2f2d1c968afe6ce46831019e98b8f04fa90d31ef867e6",
   "js/app.js": "388ffd7308ab139d397235a3c0bb78a6ab7964a553a979dd8f55a4b1fed5580b",
@@ -94,7 +94,7 @@
   "js/view.js": "b2de24256c94702bd5ee827f10d1a58d367da7c0dc7d0b8b8a0373f9e49346b0"
  },
  "shark": {
-  "css/style.css": "a96081fa539c8b51da53e2930270d046bd9b2a5fee61ed5848a18b9247aedebb",
+  "css/style.css": "553d17468e81b421fbe5d3301b5fd6e5f94616735b712f68c1887b70cbcf7742",
   "icon.png": "0fe16dafea2b71d92c9529c40e4f1f6e557277cac1a6f97881b6aca75dc83331",
   "img/flags.png": "47d9ce4b0fe0247889707b8dde94c0697852a771e82fbef52f611f0e77fb4846",
   "index.html": "fccdaa7a3ed141d403dd9d93b22da5c54f1441d280d927c543e1e246438f5716",
@@ -127,7 +127,7 @@
   "sfx/try4.mp3": "7feec86e4f96f16d1f58e9c04e7dbfe732f9ccc5e4a5665aef0ffc53461eda68"
  },
  "speccy": {
-  "css/style.css": "487237d8c65d56230569af56eb2cf6226a74ad22e4161486e6d0901653956185",
+  "css/style.css": "2e7f96839408490e5d6caa3fdbca8aab87b9e973f65a3360a6c2236b3e642c8d",
   "icon.png": "0858e2405a7ca33915415866bab7933ddb42ea03f84aecdb6298e16d477d93d7",
   "index.html": "f4f35f6fb9d2816ea4a5679683f136287e5bc2a427e3c3f75cc5638cd15d9dde",
   "js/app.js": "66cbacdf36e1bceeece8124beca57e6280ce45c6c8253834cedfa7c6574ec66a",
@@ -171,7 +171,7 @@
   "sfx/try4.mp3": "7feec86e4f96f16d1f58e9c04e7dbfe732f9ccc5e4a5665aef0ffc53461eda68"
  },
  "spike": {
-  "css/style.css": "dbad8f7367ae975acc7553173eb4f592a198a64442c8a267fe92eacc149ac177",
+  "css/style.css": "49c26b97d622e85ba2297fac2dd7e733ae600140a7b707463b581e02c366c2e1",
   "icon.png": "29860e51d672af6aa8aa75f978cf0f640d792f58ca2215c21398f44085fbe423",
   "img/flags.png": "fa6c178a546c89dcf26d1684c2e8bc8731f9f77eba6fe3844e55c58c8d67ffac",
   "index.html": "a17118b15330972d195ba93a4191b4f35f6041641c7780bdd9537f63d4666abf",

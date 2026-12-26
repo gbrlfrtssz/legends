@@ -151,16 +151,18 @@ body.rep #pads,body.rep #stk,body.rep #who,body.rep #ban,body.rep #sub,body.rep 
 #pads .pb.dn::before,#str .pb.dn::before{transform:translateY(2px) scale(.88);filter:brightness(1.12)}
 #pads .pb::after{content:''!important;display:block!important;margin:0!important;position:absolute;bottom:calc(var(--cy) - var(--w)/2);right:calc(var(--cx) - var(--w)/2);width:var(--w);height:var(--w);border-radius:50%;pointer-events:none;background:conic-gradient(var(--rc,#FFC917) max(var(--p,0%),var(--hold)),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(closest-side,transparent calc(100% - 8px),#000 calc(100% - 7px))}
 #pads .pb i,#pads .pb u{display:none!important}#pads .pb br{display:none}
-#pads .pb,#pads .pb span{font-family:'Barlow Semi Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:13px;line-height:1;white-space:nowrap}
-#pads .pb:not(.mn){--s:60px;--w:60px;z-index:1;align-items:flex-end;justify-content:center;text-shadow:none}
+#pads .pb,#pads .pb span{font-family:'Barlow Semi Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:15px;line-height:1;white-space:nowrap}
+#pads .pb:not(.mn){--s:86px;--w:84px;z-index:1;align-items:flex-end;justify-content:center;text-shadow:none}
 :where(#pads) .pb{display:flex}body.spoil #pads #b1{display:flex}
-#pads .pb.mn{z-index:0;--s:88px;--w:86px;align-items:flex-end;justify-content:center}#pads .pb.mn,#pads .pb.mn span{color:var(--ink)!important;font-family:'Dela Gothic One',Impact,sans-serif;font-weight:400;font-size:8.6px}#pads .pb.mn.lgw,#pads .pb.mn.lgw span{font-size:6.9px}
+#pads .pb.mn{z-index:0;--s:120px;--w:117px;align-items:flex-end;justify-content:center}#pads .pb.mn,#pads .pb.mn span{color:var(--ink)!important;font-family:'Dela Gothic One',Impact,sans-serif;font-weight:400;font-size:11.7px}#pads .pb.mn.lgw,#pads .pb.mn.lgw span{font-size:9.4px}
 #pads .pb.nm,#pads .pb.nm span{color:#fff!important;text-shadow:-1.5px 0 #14121C,1.5px 0 #14121C,0 -1.5px #14121C,0 1.5px #14121C,-1px -1px #14121C,1px -1px #14121C,-1px 1px #14121C,1px 1px #14121C,0 0 4px #14121C}#pads .pb span{position:relative;z-index:1}
-#pads #b4 small{position:absolute;z-index:2;bottom:-1px;left:auto;right:calc(var(--cx) - 38px);width:76px;text-align:center;font:700 10px/12px 'Barlow Semi Condensed','Arial Narrow',sans-serif;color:#fff;background:#14121C}#pads #b4 small:empty{display:none}
+#pads #b4 small{position:absolute;z-index:2;bottom:18px;left:auto;right:calc(var(--cx) - 50px);width:100px;text-align:center;font:700 12px/14px 'Barlow Semi Condensed','Arial Narrow',sans-serif;color:#fff;background:#14121C}#pads #b4 small:empty{display:none}
 #pads .pb.go::before,#pads .pb.lg2::before,#pads .pb.warn::before{animation:padgo .36s steps(2) infinite}@keyframes padgo{50%{filter:brightness(1.35) saturate(.5)}}#pads .pb.now::before{transform:scale(1.16)}
 #pads #b4.chg::after{background:conic-gradient(#FF5A3C var(--p,0%),transparent 0),conic-gradient(rgba(20,18,28,.45) 78%,#5BD66B 0 92%,rgba(20,18,28,.45) 0)}
-#pads #b4{right:0px;left:auto;bottom:0px;width:78px;height:78px;--cx:44px;--cy:44px;padding:0 10px 20px 0px}
-#pads #b2{right:78px;left:auto;bottom:14px;width:72px;height:80px;--cx:31px;--cy:44px;padding:0 0px 19px 10px}
-.left #pads #b4{left:0px;right:auto;bottom:0px;width:78px;height:78px;--cx:34px;--cy:44px;padding:0 0px 20px 10px}
-.left #pads #b2{left:78px;right:auto;bottom:14px;width:72px;height:80px;--cx:41px;--cy:44px;padding:0 10px 19px 0px}
-#stk{left:-10px;top:278px;transform:scale(.58);shape-rendering:auto;opacity:1}.left #stk{left:auto;right:-10px}#stk *{shape-rendering:auto}
+/* the same sizes and places as Footy: an arc around the big button, away from the corner */
+#pads{width:230px;height:222px}
+#pads #b4{right:0px;left:auto;bottom:0px;width:128px;height:126px;--cx:84px;--cy:80px;padding:0 40px 48px 0px}
+#pads #b2{right:128px;left:auto;bottom:8px;width:88px;height:86px;--cx:45px;--cy:48px;padding:0 2px 11px 0px}
+.left #pads #b4{left:0px;right:auto;bottom:0px;width:128px;height:126px;--cx:44px;--cy:80px;padding:0 0px 48px 40px}
+.left #pads #b2{left:128px;right:auto;bottom:8px;width:88px;height:86px;--cx:43px;--cy:48px;padding:0 0px 11px 2px}
+#stk{left:26px;top:238px;transform:scale(.86);shape-rendering:auto;opacity:1}.left #stk{left:auto;right:26px}#stk *{shape-rendering:auto}
