@@ -41,7 +41,7 @@ SL.Match = class {
       const t = p.t, six = this.teams[t].six, z = this.zone(p), srv = t === s && z === 0; p.d = p.slot === 'M' && !this.front(p) && !srv ? six[6] : six[p.k];   // the libero comes in for the back-row middle
       const q = srv ? [-.7, 6.6] : this.spot(p, t === s ? 'def' : 'rec'); this.go(p, ...q); if (jump) { [p.x, p.y] = [p.tx, p.ty]; } p.j = null; p.z = 0; p.pose = 'idle'; p.pt = 0; p.stam = Math.min(100, p.stam + 2);
     }
-    this.oops = null; this.bounce = 0; this.bt = 0; this.server = this.team(s).find((p) => this.zone(p) === 0); this.b.live = false; this.ctl = this.lock !== undefined ? (this.lockP() ? this.lockP().i : -1) : s === 0 ? this.server.i : this.team(0).find((p) => p.slot === 'M' && !this.front(p)).i;
+    this.oops = null; this.bounce = 0; this.bt = 0; this.pend = null; this.charge = undefined; this.server = this.team(s).find((p) => this.zone(p) === 0); this.b.live = false; this.ctl = this.lock !== undefined ? (this.lockP() ? this.lockP().i : -1) : s === 0 ? this.server.i : this.team(0).find((p) => p.slot === 'M' && !this.front(p)).i;
     this.ev('ready', { t: s });
   }
   // ball flight: from where it is to a point, in T seconds, under gravity
@@ -168,8 +168,10 @@ SL.Match = class {
   serve(dt, inp) {
     const p = this.server, me = this.mine(p), b = this.b, [hx, hy] = this.W(p.t, -.35, 6.6); if (!this.sv) { b.x = p.x + p.face * .35; b.y = p.y; b.z = p.z + 1.15; b.live = true;
       if (!(p.sp > .4) && this.charge === undefined && this.bt < 2) { const o = Math.floor(this.bt / .5 + .5); this.bt += dt; this.bounce = 1; b.z = .13 + 1.02 * Math.abs(Math.cos(this.bt * Math.PI / .5)); b.spin += dt * 5; if (Math.floor(this.bt / .5 + .5) !== o) this.ev('dribble'); } else this.bounce = 0;
-      if (me) { if (this.charge === undefined && inp.a) this.charge = 0; if (this.charge !== undefined) { this.charge += dt / .95; if (!inp.hold || this.charge > 1.12) { this.sv = { pow: this.charge, t: 0, over: this.charge > 1.02 }; this.charge = undefined; } } else if (this.tm > 9) this.sv = { pow: .55, t: 0 }; }
-      else if (this.tm > (this.human ? 1.05 : .1)) this.sv = { pow: .7, t: 0 }; if (this.sv) { this.ev('whistle'); this.say(p, 'toss', .5); this.svi = { mx: inp.mx, my: inp.my }; } return; }
+      // nobody serves before he stands behind the line and looks at the net: a serve let go too early waits for him
+      const there = D(p.tx - p.x, p.ty - p.y) < .1 || !this.human || this.tm > 6;
+      if (me) { if (this.charge === undefined && inp.a && !this.pend) this.charge = 0; if (this.charge !== undefined) { this.charge += dt / .95; if (!inp.hold || this.charge > 1.12) { this.pend = { pow: this.charge, t: 0, over: this.charge > 1.02 }; this.charge = undefined; } } else if (this.tm > 9 && !this.pend) this.pend = { pow: .55, t: 0 }; if (this.pend && there) { this.sv = this.pend; this.pend = null; } }
+      else if (there && this.tm > (this.human ? 1.05 : .1) && (!this.human || this.bt > .45)) this.sv = { pow: .7, t: 0 }; if (this.sv) { p.face = p.t ? -1 : 1; this.ev('whistle'); this.say(p, 'toss', .5); this.svi = { mx: inp.mx, my: inp.my }; } return; }
     const s = this.sv; s.t += dt; const T = .55, u = s.t / T; b.x = hx - p.face * .1; b.y = hy; b.z = 1.5 + (this.hit - 1.75) * u + 2.4 * u * (1 - u) * 1.6; b.spin += dt * 4; if (Math.abs(inp.mx) + Math.abs(inp.my) > .3) this.svi = { mx: inp.mx, my: inp.my }; if (s.t > T - .3 && !p.j) { this.jump(p, 0, .42, .6); p.pose = 'load'; p.pt = .3; }
     if (u >= 1) { this.phase = 'rally'; this.serveHit(p, s.pow, this.svi, s.over); this.sv = null; this.go(p, ...this.spot(p, 'def'), .35); }
   }
@@ -190,7 +192,7 @@ SL.Match = class {
     for (const p of this.p) {
       if (p.down > 0) { p.down -= dt; if (p.down <= 0) { p.vmax = 0; p.pose = 'ready'; p.pt = 0; } }
       if (p.pt > 0) p.pt -= dt; if (p.j) { const j = p.j; j.t += dt; if (j.t > j.dur) { p.j = null; p.z = 0; if (j.blk || j.att) { p.pt = .12; p.pose = 'crouch'; p.vmax = 0; } } else if (j.t > 0) { const u = j.t / j.dur; p.z = j.h * 4 * u * (1 - u); if (j.blk) p.pose = 'block'; else if (j.att && p.pt <= 0) p.pose = u < .55 ? 'load' : 'follow'; p.pt = Math.max(p.pt, .02); } else if (j.t > -.1) { p.pose = 'crouch'; p.pt = .05; } }
-      const air = p.z > .05, busy = p.down > 0; let v = (p.vmax || 4.1 + this.sk(p, 'spd') * 1.4); if (this.phase !== 'rally') v = 3.6; else if (this.human) v *= p.t ? this.lv.spd : p === c ? 1 : this.lv.mate; let mx = 0, my = 0;
+      const air = p.z > .05, busy = p.down > 0; let v = (p.vmax || 4.1 + this.sk(p, 'spd') * 1.4); if (this.phase !== 'rally') v = this.phase === 'serve' && p === this.server ? (this.charge !== undefined || this.pend ? 7.5 : 6) : 3.6; else if (this.human) v *= p.t ? this.lv.spd : p === c ? 1 : this.lv.mate; let mx = 0, my = 0;
       const steer = p === c && this.human && this.phase === 'rally' && mv > .2 && !busy && ((n && n.type === 'rec' && n.who === p) || (this.hum === p && n && n.type === 'att') || (this.lock !== undefined && !(n && n.who === p)));
       if (steer) { mx = inp.mx / Math.max(1, mv) * v * dt; my = inp.my / Math.max(1, mv) * v * dt; if (this.hum === p) mx *= .15; if (n.who === p && this.o.auto !== false) { const dx = p.tx - p.x, dy = p.ty - p.y, l = D(dx, dy) || 1; mx = mx * .6 + dx / l * Math.min(l, v * dt) * .5; my = my * .6 + dy / l * Math.min(l, v * dt) * .5; } }
       else if (p.delay > 0) p.delay -= dt; else if (!busy) { const dx = p.tx - p.x, dy = p.ty - p.y, l = D(dx, dy), hold = p === c && this.human && this.o.auto === false && n && n.type === 'rec' && n.who === p; if (l > .04 && !hold) { const s = Math.min(l, v * dt); mx = dx / l * s; my = dy / l * s; } }
@@ -201,7 +203,7 @@ SL.Match = class {
     }
   }
   hint() { // what the big button does right now
-    if (this.phase === 'serve') return this.mine(this.server) && !this.sv ? 'serve' : ''; if (this.phase !== 'rally') return ''; const n = this.n; if (!n) return ''; if (this.mine(n.who)) return n.type === 'rec' ? 'bump' : n.type === 'set' ? 'set' : n.type === 'att' ? 'spike' : ''; if (n.type === 'att' && n.t === 1 && this.hum) return 'block'; return '';
+    if (this.phase === 'serve') return this.mine(this.server) && !this.sv && !this.pend ? 'serve' : ''; if (this.phase !== 'rally') return ''; const n = this.n; if (!n) return ''; if (this.mine(n.who)) return n.type === 'rec' ? 'bump' : n.type === 'set' ? 'set' : n.type === 'att' ? 'spike' : ''; if (n.type === 'att' && n.t === 1 && this.hum) return 'block'; return '';
   }
   rating(s) { return cl(5.6 + s.kill * .21 + s.blk * .36 + s.ace * .4 + s.dig * .13 + s.good * .07 + s.ast * .09 - s.err * .32, 3, 10); }
   report(t) { return Object.values(this.stats[t]).map((s) => ({ num: s.d.num, name: s.d.name, pos: s.d.pos, ...s, d: undefined, rt: Math.round(this.rating(s) * 10) / 10 })); }
