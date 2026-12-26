@@ -366,7 +366,7 @@
             `${N[e.w]} ${m.done[m.done.length - 1][e.w]}-${m.done[m.done.length - 1][1 - e.w]}`,
             2.9
           );
-        else if (e.who) banner(e.why, `${e.who.d.num} ${e.who.d.name.toUpperCase()}`, 1.5);
+        else if (e.who) banner(view.why(e), `${e.who.d.num} ${e.who.d.name.toUpperCase()}`, 1.5);
         else msg(`${e.why}  ${N[e.w]}`, 0, 1.6);
         break;
       case 'time':

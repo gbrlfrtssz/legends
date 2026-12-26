@@ -694,7 +694,7 @@
         m.pressT === null
       ) {
         const f = m.fl,
-          [x, y] = this.P(f.x1, f.y1, f.z1),
+          [x, y] = this.P(f.x1, f.y1, f.z1 + (this.bo ? this.bo.up : 0)),
           L = m.left();
         if (L < 0.65 && L > -0.12) {
           ringer(g, x, y, 9, 9, '#fff');

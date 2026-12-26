@@ -1,5 +1,5 @@
 // Written by tools/build.py: do not edit sw.js by hand.
-const VERSION = 'legends-d387a3c17737',
+const VERSION = 'legends-79c1dc98031f',
   FILES = [
  "index.html",
  "offline.js",
@@ -145,6 +145,7 @@ const VERSION = 'legends-d387a3c17737',
  "shark/js/life.js",
  "shark/js/menu.js",
  "shark/js/modes.js",
+ "shark/js/moves.js",
  "shark/js/pixel.js",
  "shark/js/sim.js",
  "shark/js/ui.js",

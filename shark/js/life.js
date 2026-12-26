@@ -42,6 +42,7 @@
       this.pits = [];
       this.nw = null;
       this.bsq = null;
+      this.bo = null;
       this.zm = 1;
       this.zoom = 1;
       this.arc = [];
@@ -49,6 +50,53 @@
       this.gulls = [0, 1, 2].map((i) => ({ x: R() * 700, y: 10 + i * 9 + R() * 6, v: 9 + R() * 8, p: R() * 6 }));
       this.boat = R();
       this.sand = [];
+    },
+    // the take in use, or null when the variations are off (options: moves)
+    mv(a, k) {
+      return this.opt.moves === 'Off' ? null : SL.Moves.take(a, this.fk(a, k), this);
+    },
+    // an action (attack, first pass, second pass) becomes the way it is done this time: foot, chest, head, shoulder...
+    fk(a, k) {
+      const b = k.replace(/[PF]$/, '');
+      if (this.opt.moves === 'Off' || !SL.Moves.FORMS[b]) return k;
+      return SL.Moves.form(a, b, this).q.k + k.slice(b.length);
+    },
+    // the ball is drawn a little higher when a head, shoulder or chest meets it. The real ball does not change
+    lob(dt) {
+      const m = this.m,
+        n = m.n,
+        o = this.bo || (this.bo = { n: null, to: 0, up: 0, out: 0 });
+      if (n !== o.n) {
+        o.out = m.phase === 'rally' && o.n && n ? o.up : 0;
+        o.n = n;
+        o.up = 0;
+        o.fam =
+          !n || this.opt.moves === 'Off' ? null : n.type === 'set' ? 'set' : n.type === 'rec' && m.fl && m.fl.z1 > 1.1 ? 'chest' : null;
+      }
+      let to = 0;
+      if (o.fam && n.who && !n.leave && m.phase === 'rally') {
+        const p = n.who,
+          a = this.A[p.i],
+          f = SL.Moves.form(a, o.fam, this),
+          L = m.left();
+        // out of reach: he will have to stretch, so he keeps to the original way
+        if (f.i && L < 0.4 && (n.dive || Math.hypot(p.x - m.fl.x1, p.y - m.fl.y1) > 0.8 + L * 5))
+          Object.assign(f, { i: 0, q: SL.Moves.FORMS[o.fam][0] });
+        to = f.q.dz || 0;
+      }
+      o.up += (to - o.up) * ease(12, dt);
+    },
+    // what the scoreboard calls a winning attack: the one that was drawn
+    why(e) {
+      const s = e.who && e.kind === 'shark' && this.A[e.who.i].shot;
+      return s === 'head' ? 'HEADER!' : s === 'vol' ? 'VOLLEY!' : e.why;
+    },
+    lobAt(t) {
+      const o = this.bo,
+        f = this.m.fl;
+      if (!o || !f || this.m.phase !== 'rally') return 0;
+      const u = cl(t / f.T, 0, 1);
+      return o.up * u * u + o.out * (1 - u) * (1 - u);
     },
     // which pose a player is heading for, and how fast he gets there
     want(p, a) {
@@ -59,20 +107,29 @@
         L = m.left(),
         ral = m.phase === 'rally',
         C = m.phase === 'point' ? p.cele : null;
-      if (p.pt > 0 && CON.test(ps)) return p.pt < p.pt0 * 0.52 ? [ps + 'F', 15] : [ps, 34];
+      if (p.pt > 0 && CON.test(ps)) {
+        const t = this.mv(a, ps);
+        return p.pt < p.pt0 * (t ? t.cut : 0.52) ? [ps + 'F', 15 * (t ? t.rate : 1)] : [ps, 34];
+      }
       if (p.down > 0) return p.down > 0.26 ? ['dive', 26] : ['getup', 14];
       if (p.j) {
         const fire = m.fire[p.t] > 0,
           k = ral && n && n.who === p && n.type === 'att' ? (m.mine(p) ? (m.pressT !== null ? m.kind : null) : m.plan) : null,
           q = k === 'shark' ? (fire ? 'bike' : 'shark') : k === 'drop' ? 'shark' : 'head';
-        if (ral && n && n.type === 'att' && n.who === p && k && L < 0.3) return L < 0.11 ? [q, 24] : [q + 'P', 16];
+        const t = k && this.mv(a, q),
+          e = t ? t.lead * t.t : 1;
+        if (ral && n && n.type === 'att' && n.who === p && k && L < 0.3 * e)
+          return L < 0.11 * e ? [q, 24] : [q + 'P', 16 * (t ? t.rate : 1)];
         return p.j.t < 0.07 ? ['load', 26] : ['jump', 13];
       }
       if (a.sq > 0) return ['land', 26];
       if (ral && n && n.who === p && p.sp < 4.6) {
-        if (n.type === 'rec' && !n.leave && L < 0.34)
-          return [(m.fl.z1 > 1.1 ? 'chest' : 'thigh') + (L < 0.09 ? '' : 'P'), L < 0.09 ? 24 : 12];
-        if (n.type === 'set' && L < 0.36) return [L < 0.1 ? 'set' : 'setP', L < 0.1 ? 22 : 13];
+        const w = n.type === 'rec' ? (m.fl.z1 > 1.1 ? 'chest' : 'thigh') : 'set',
+          t = n.type === 'att' ? null : this.mv(a, w),
+          e = t ? t.lead * t.t : 1,
+          v = t ? t.rate : 1;
+        if (n.type === 'rec' && !n.leave && L < 0.34 * e) return [w + (L < 0.09 ? '' : 'P'), L < 0.09 ? 24 : 12 * v];
+        if (n.type === 'set' && L < 0.36 * e) return [L < 0.1 ? 'set' : 'setP', L < 0.1 ? 22 : 13 * v];
         if (n.type === 'att' && p.runup && L < 0.42) return ['load', 14];
       }
       if (m.phase === 'serve' && m.server === p && m.sv && m.sv.go) return ['servP', 16];
@@ -92,6 +149,14 @@
         sd = this.cam === 'Side',
         b = m.b,
         big = this.opt.anim !== 'Off';
+      m.p.forEach((p, i) => {
+        const a = this.A[i];
+        if (m.n === a.n) return;
+        a.n = m.n;
+        if (m.n && m.n.who === p) a.seq = (a.seq || 0) + 1;
+      });
+      const up0 = this.bo ? this.bo.up : 0;
+      this.lob(dt);
       this.fr = (this.fr || 0) + 1;
       for (const p of m.p) {
         const a = this.A[p.i],
@@ -186,6 +251,10 @@
         a.psp = sp;
         let [k, rate] = this.want(p, a),
           T;
+        const act = k.replace(/[PF]$/, '');
+        k = this.fk(a, k);
+        const tk = this.opt.moves === 'Off' ? null : SL.Moves.take(a, k, this),
+          fo = tk && SL.Moves.FORMS[act] ? a.fm.q : null;
         const W = side ? SV : BV;
         if (k === 'go') {
           const s = p.sprint ? sNorm : cl(sp / 4, 0, 1);
@@ -222,6 +291,7 @@
               T[18] *= 1 + br * 0.008 * g;
             }
           }
+          if (tk) SL.Moves.apply(T, k, tk, p, side);
           if (k === 'brush') {
             const w = Math.sin(this.clk * 22) * 13;
             side ? ((T[2] += w), (T[4] -= w)) : ((T[2] += w), (T[4] -= w));
@@ -234,7 +304,13 @@
         a.k = k;
         if (!a.v || a.v.length !== T.length) a.v = T.slice();
         const hit = p.pt > 0 && p.pt0 - p.pt < dt * 1.5 && CON.test(p.pose);
-        a.v = mix(a.v, T, hit ? 0.8 : ease(rate, dt));
+        if (hit && p.pose === 'shark') a.shot = fo ? fo.k : 'shark';
+        // hips lead and hands follow, so the body unwinds instead of moving as one piece
+        if (tk && side && !hit) a.v = a.v.map((v, i) => v + (T[i] - v) * ease(rate * (SL.Moves.LAG[i] || 1), dt));
+        else a.v = mix(a.v, T, hit ? 0.8 : ease(rate, dt));
+        // a jump a little higher or lower, only in the drawing
+        a.up = p.j && tk ? (a.up || 0) + (tk.lift - (a.up || 0)) * ease(14, dt) : (a.up || 0) * (1 - ease(12, dt));
+        a.lift = p.j ? a.up * 4 * (p.j.t / p.j.dur) * (1 - p.j.t / p.j.dur) : 0;
         const df = (side ? face : 1) - a.face;
         if (!a.face) a.face = (side ? face : 1) * 0.1;
         else a.face = cl(a.face + Math.sign(df) * Math.min(Math.abs(df), dt * 20), -1, 1);
@@ -254,18 +330,24 @@
         a.gy = !b.live ? 0 : dy < -Math.abs(dx) * 0.3 - 6 ? -1 : dy > Math.abs(dx) * 0.35 + 14 ? 1 : 0;
         const l = a.look || (a.look = { ...p.d.look, num: p.d.num }),
           e = { sw: side ? a.sw : a.sw * 0.8, hs: side ? a.hs : a.hs, gx: a.gx, gy: a.gy },
-          base = CON.test(k.replace(/[PF]$/, '')) || k === 'dive' ? k.replace(/[PF]$/, '') : '';
+          base = CON.test(k.replace(/[PF]$/, '')) || /^(nod|sho|vol)/.test(k) || k === 'dive' ? k.replace(/[PF]$/, '') : '';
         side ? sideV(a.im, this.kits[p.t], l, a.v, S[base] || {}, e) : backV(a.im, this.kits[p.t], l, a.v, front, B[base] || {}, e);
+        if (fo && fo.at && a.im.ball) a.im.ball = a.im.ball.map((v, i) => v + fo.at[side ? 0 : 1][i]);
+        if (tk && a.im.ball) a.im.ball = [a.im.ball[0] + tk.ball[0] + tk.bx * 0.8, a.im.ball[1] + tk.ball[1]];
         a.im.blit(a.g, 0, 0);
         // slide the body so that the foot, chest or head really meets the ball
         let w = 0,
           q = null;
         if (p.an && p.pt > 0) {
-          q = p.an;
+          if (a.an0 !== p.an) {
+            a.an0 = p.an;
+            a.anz = fo && fo.dz ? up0 : 0;
+          }
+          q = { ...p.an, z: p.an.z + a.anz };
           w = cl((p.pt / p.pt0) * 1.7, 0, 1);
         } else if (m.phase === 'rally' && m.n && m.n.who === p && m.fl && m.left() < 0.2 && base) {
           const f = m.fl;
-          q = { x: f.x1, y: f.y1, z: f.z1 };
+          q = { x: f.x1, y: f.y1, z: f.z1 + (fo && fo.dz ? this.bo.up : 0) };
           w = 1 - m.left() / 0.2;
         }
         let wx = 0,
@@ -281,12 +363,13 @@
         const mv = dt * 600;
         a.ox += cl((wx - a.ox) * kq, -mv, mv);
         a.oy += cl((wy - a.oy) * kq, -mv, mv);
-        if (/^(shark|bike)/.test(k) && a.im.foot) {
+        a.dy = a.oy - (a.lift || 0) * (1 - w);
+        if (/^(shark|bike|vol)/.test(k) && a.im.foot) {
           const [X, Y, s] = this.P(p.x, p.y, p.z),
             z = s / PM;
           this.arc.push({
             x: X + a.ox + (a.im.foot[0] - GX) * z * Math.sign(a.face),
-            y: Y + a.oy + (a.im.foot[1] - GY) * z,
+            y: Y + a.dy + (a.im.foot[1] - GY) * z,
             t: 0,
             f: m.fire[p.t] > 0 || /bike/.test(k),
             i: p.i
@@ -302,7 +385,7 @@
         f = a.face || 1,
         w = Math.sign(f) * (0.62 + 0.38 * Math.abs(f));
       g.save();
-      g.translate(Math.round(x + a.ox), Math.round(y + a.oy));
+      g.translate(Math.round(x + a.ox), Math.round(y + (a.dy || 0)));
       g.scale(w, 1);
       if (k === 1) g.drawImage(a.c, -GX, -GY);
       else g.drawImage(a.c, Math.round(-GX * k), Math.round(-GY * k), Math.round(FW * k), Math.round(FH * k));
@@ -481,7 +564,8 @@
         f = m.fl,
         sd = this.cam === 'Side',
         L = m.last || {},
-        [x, y, s] = this.P(b.x, b.y, b.z),
+        lob = f ? this.lobAt(f.t) : 0,
+        [x, y, s] = this.P(b.x, b.y, b.z + lob),
         r = sd ? 5 : Math.max(3, Math.round(s * 0.145)),
         fire = L.kind === 'bike' || (L.p && m.fire[L.p.t] > 0);
       let ang = 0,
@@ -491,7 +575,8 @@
         for (let i = n; i > 0; i--) {
           const t = f.t - i * 0.014;
           if (t > 0) {
-            const [X, Y, z] = this.P(...m.at(t)),
+            const [bx, by, bz] = m.at(t),
+              [X, Y, z] = this.P(bx, by, bz + this.lobAt(t)),
               q = ((5.4 - i * (5 / n)) * z) / PM;
             disc(
               g,

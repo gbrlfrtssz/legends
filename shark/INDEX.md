@@ -39,8 +39,11 @@ cl:131, step:134, gaitS:139, shufS:160, gaitB:179, shufB:206, dance:234, LK:274,
 ## js/view.js (1157 lines) - Beaches, cameras, crowd and closing scenes
 poly:8, rect:14, line:18, disc:23, star:30, palm:79, dk0:107, post:296, ringer:304, lights:316, cl:331, tri:339, SL.View:360, constructor:361, size:372, start:380, P:405, ground:411, follow:479, burst:510, dust:528, react:531, felt:597, rise:608, verdict:611, stands:637, seats:661, marks:678, draw:713, trophy:830, q:833, play:848, drawScene:875, act:1028, SL.portrait:1072, SL.beachPic:1079, SL.camPic:1084, FL.sound.crowd:1111, FL.sound.crowd:1113
 
-## js/life.js (771 lines) - Life on the beach: how players move from pose to pose, sand, footprints, net, ball, sea, palms, birds and people
-fresh:12, awake:39, want:54, bodies:90, man:298, swoosh:311, puff:322, kick:342, grain:364, print:381, ground2:387, shakeNet:415, sag:418, net:423, netDraw:456, ball:478, squash:542, tickFx:545, scenery:559, alive:601, corner:682, vendor:710, vendDraw:728, lens:755
+## js/moves.js (271 lines) - The ways to attack and pass (foot, chest, head, shoulder, thigh, volley) and the small differences in each
+soft:113, base:199, SL.Moves:201, form:205, pick:226, take:240, apply:250
+
+## js/life.js (856 lines) - Life on the beach: how players move from pose to pose, sand, footprints, net, ball, sea, palms, birds and people
+fresh:12, awake:39, mv:55, fk:59, lob:65, why:90, lobAt:94, want:102, bodies:147, man:381, swoosh:394, puff:405, kick:425, grain:447, print:464, ground2:470, shakeNet:498, sag:501, net:506, netDraw:539, ball:561, squash:627, tickFx:630, scenery:644, alive:686, corner:767, vendor:795, vendDraw:813, lens:840
 
 ## shared/store.js (138 lines) - SHARED by the six games: edit shared/ in the legends repo, then run tools/shared.py
 FL.store:4, K:5, ready:11, local:20, push:28, pull:61, save:86, load:99, wipe:106, FL.settings:119, load:120, save:130
