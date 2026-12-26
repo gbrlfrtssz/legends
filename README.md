@@ -2,6 +2,8 @@
 
 Offline version of the Legends arcade games: https://gbrlfrtssz.github.io/legends/
 
+**[INDEX.md](INDEX.md) says which file to open for each kind of change.**
+
 Each folder (`footy`, `speccy`, `spike`, `pole`, `hoop`, `shark`) is a copy of that game's Claude artifact.
 **Every time a game changes, this copy must change too:**
 
@@ -10,5 +12,5 @@ Each folder (`footy`, `speccy`, `spike`, `pole`, `hoop`, `shark`) is a copy of t
 3. Run `python3 tools/build.py`. It puts the local fonts and offline parts back and gives `sw.js` a new version.
 4. Commit and push to `main`. Phones pick it up the next time the app opens with internet.
 
-New game: add its folder, `img/<id>.png` (844x390), `img/<id>-icon.png` and one line in `index.html`, then the steps above.
+New game: add its folder, `img/<id>.png` (844x390), `img/<id>-icon.png` and an entry in `js/games.js`, then the steps above.
 Fan-made, not affiliated with any league, team or player. Crowd sounds: see `sfx/CREDITS.md` in each game.

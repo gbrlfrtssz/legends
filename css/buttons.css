@@ -1,0 +1,36 @@
+/* Every button of the Hub. This file is also loaded inside the games (offline.js),
+   so it only has classes that start with hub- and its own colours. */
+.hub-play,
+.hub-back {
+  background: #fff;
+  color: #111;
+  border: 3px solid #111;
+  font-family: 'Bowlby One', Impact, sans-serif;
+  font-weight: 400;
+  text-decoration: none;
+}
+/* PLAY, on each card */
+.hub-play {
+  flex: none;
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-size: 18px;
+  line-height: 1.1;
+}
+@media (min-width: 900px) {
+  .hub-play {
+    padding: 9px 12px;
+    font-size: 16px;
+  }
+}
+/* HUB, on each game's menu */
+.hub-back {
+  position: absolute;
+  right: 16px;
+  top: 14px;
+  z-index: 5;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 17px;
+  line-height: 1;
+}
