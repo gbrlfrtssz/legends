@@ -1,7 +1,8 @@
 // What each player looks like: height in cm, weight in kg, then three marks.
 // 1st skin: 0 light, 4 tan, 1 medium, 2 brown, 3 dark. 2nd hair: 0 dark brown, 1 black, 2 blond, 3 light brown, 4 red.
 // 3rd style: s short, m mullet, c curly, b bun, g headgear, x bald; a + adds a beard. Edit any of them and the game follows.
-// Heights and weights: zerotackle.com, read 24 Dec 2026. Skin, hair and beard are my best recollection; empty means not known, so a plain look.
+// Heights and weights: zerotackle.com, read 24 Dec 2026 (Lomax, Manu, Lees: nrl.com; McDonnell: Wikipedia). Left empty, the man gets the size
+// of an average player of his position (FL.sizeOf). Skin, hair and beard are my best recollection; empty means not known, so a plain look.
 window.FL = window.FL || {};
 FL.LOOKS = [
   'Reece Walsh:177,88,10s;Deine Mariner:185,89,21c;Kotoni Staggs:185,95,11s+;Dane Gagai:182,92,21s+;Josiah Karapani:183,93,21c;' +
@@ -59,7 +60,7 @@ FL.LOOKS = [
   'Apa Twidle:,,;Harry Newman:184,93,03s;Sean Russell:188,98,03s;Gehamat Shibasaki:187,96,11s+;Nick Meaney:187,90,03s;Jack Cole:187,' +
     '88,;Toby Sexton:184,86,03s;Liam Henry:190,105,00s;Tyran Wishart:182,89,02s;Corey Horsburgh:189,105,04m+;Scott Sorensen:183,100,' +
     '02s+;Josh Curran:185,104,40m+;Morgan Smithies:185,101,03s+;Siosifa Talakai:178,100,21s+;Mikolaj Oledzki:191,112,02s+;' +
-    "James McDonnell:,,03s;Iszac Fa'asuamaleaui:191,110,21c",
+    "James McDonnell:187,100,03s;Iszac Fa'asuamaleaui:191,110,21c",
   'Jye Gray:170,78,11s;Campbell Graham:197,98,00s+;Latrell Mitchell:193,105,21s+;Jack Wighton:190,96,40m+;Alex Johnston:185,95,21s+;' +
     'Cody Walker:179,90,21s+;Ashton Ward:183,74,;Payne Haas:194,117,21s;Brandon Smith:180,98,11m+;Tevita Tatola:183,114,21s+;' +
     'David Fifita:186,115,21c+;Tallis Duncan:186,95,;Cameron Murray:184,96,00s+;Peter Mamouzelos:178,85,41s+;Sean Keppie:193,110,00s;' +
@@ -76,20 +77,42 @@ FL.LOOKS = [
     'Latu Fainu:180,93,21s;Adam Doueihi:190,97,41s+;Terrell May:183,108,21b+;Apisai Koroisau:172,88,21s+;Alex Twal:191,102,41s+;' +
     'Samuela Fainu:194,109,21s;Kai Pearce-Paul:198,108,21s;Kurt Mann:184,88,00s+;Fonua Pole:184,110,21s;Sione Fainu:183,110,21b;' +
     'Tyson Frizell:183,108,11s+;Jayden Brailey:180,86,00s+',
-  "Zac Lomax:,,02s;Joseph Manu:,,21s+;Matty Lees:,,03s+;Gairo Voro:,,31s;Zac Laybutt:190,94,03s;Sean O'Sullivan:,,00s;Finley Glare:,," +
+  "Zac Lomax:190,94,02s;Joseph Manu:192,98,21s+;Matty Lees:188,100,03s+;Gairo Voro:,,31s;Zac Laybutt:190,94,03s;Sean O'Sullivan:,,00s;Finley Glare:,," +
     ';Preston Riki:195,106,11s;Davvy Moale:186,112,21s;Jensen Taumoepeau:189,102,21s;Toby Rodwell:181,84,;Joe Chan:190,94,;' +
     'Ronald Volkman:179,91,;Liam Le Blanc:185,98,;Trent Toelau:180,87,;Gabriel Satrick:,,;Jack Hetherington:190,107,03m+;' +
     'Connor Votano:190,90,;Izack Tago:184,93,21s;Jett Cleary:182,81,;Elijah Rasmussen:193,109,;Asu Kepaoa:185,100,21s;' +
     'Te Maire Martin:181,87,11s'
 ];
+// centimetres and kilos of an average man in each position, from the real players above
+FL.SIZE = {
+  FB: [182, 88],
+  W: [187, 95],
+  C: [186, 96],
+  FE: [183, 89],
+  HB: [182, 87],
+  PR: [189, 108],
+  HK: [179, 88],
+  '2R': [188, 103],
+  LK: [185, 98]
+};
+// a size for somebody without a known one: the average of his position, a little taller or heavier by his name, always the same
+FL.sizeOf = (name, pos, cm) => {
+  const r = FL.rng(FL.hash('cm' + name)),
+    [h, w] = FL.SIZE[pos] || [185, 97],
+    c = cm || Math.round(h + (r() + r() + r() - 1.5) * 9);
+  return { cm: c, kg: Math.round(w + (c - h) * 0.8 + (FL.rng(FL.hash('kg' + name))() - 0.5) * 8) };
+};
 FL.realLook = {};
 {
+  const POS = {};
+  for (const l of [...FL.teams.map((t) => t.squad), ...Object.values(FL.squads28)]) for (const d of l) POS[d.name] ??= d.pos;
   const ST = { s: 'short', m: 'mullet', c: 'curly', b: 'bun', g: 'gear', x: 'bald' };
   for (const p of FL.LOOKS.join(';').split(';')) {
     const [n, v] = p.split(':'),
       [cm, kg, k] = v.split(','),
-      h = +cm || 185,
-      w = +kg || 97,
+      z = FL.sizeOf(n, POS[n], +cm),
+      h = z.cm,
+      w = +kg || z.kg,
       bmi = w / (h / 100) ** 2;
     FL.realLook[n] = {
       skin: k ? +k[0] : 4,
@@ -97,7 +120,8 @@ FL.realLook = {};
       style: k ? ST[k[2]] : 'short',
       beard: k && k[3] ? 1 : 0,
       bulk: Math.round(Math.max(0, Math.min(2.4, (bmi - 26) / 2.7)) * 10) / 10,
-      cm: h
+      cm: h,
+      kg: w
     };
   }
   for (const t of FL.teams) for (const d of t.squad) if (FL.realLook[d.name]) d.look = FL.realLook[d.name];

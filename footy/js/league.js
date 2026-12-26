@@ -111,18 +111,9 @@ FL.league = (() => {
   // captain and kicker of the user's club: the men he picked, or the best ones while those are out
   L.roles = (S, n) => FL.roles(n, L.P(S, S.cap), L.P(S, S.kk), L.ovr, (p) => p.a[5]);
   L.rating = (n) => Math.round((n.reduce((s, p, k) => s + L.fit(p, FL.SLOTS[k]), 0) / 9) * 10) / 10;
-  // somebody the game made up gets a height that fits his position, from the real averages, and keeps it
-  let avg;
-  L.sized = (p) => {
-    if (p.k && p.k.cm) return p.k;
-    if (!avg) {
-      const s = {};
-      for (const t of FL.teams) for (const d of t.squad) if (d.look && d.look.cm) (s[d.pos] = s[d.pos] || []).push(d.look.cm);
-      avg = Object.fromEntries(Object.entries(s).map(([k, l]) => [k, l.reduce((a, b) => a + b, 0) / l.length]));
-    }
-    const r = FL.rng(FL.hash('cm' + p.n));
-    return { ...p.k, cm: Math.round((avg[p.p] || 185) + (r() + r() + r() - 1.5) * 9) };
-  };
+  // somebody the game made up gets a height and a weight that fit his position, and keeps them
+  L.sized = (p) => (p.k && p.k.cm && p.k.kg ? p.k : { ...p.k, ...FL.sizeOf(p.n, p.p, p.k && p.k.cm) });
+  L.look = (p) => (p.gen === undefined && FL.realLook && FL.realLook[p.n]) || L.sized(p);
   L.card = (p, num) => ({
     ref: p.i,
     name: p.n,
@@ -131,7 +122,7 @@ FL.league = (() => {
     pos: p.p,
     a: L.attrs(p),
     ovr: L.ovr(p),
-    look: (p.gen === undefined && FL.realLook && FL.realLook[p.n]) || L.sized(p),
+    look: L.look(p),
     trait: p.t,
     form0: p.f
   });

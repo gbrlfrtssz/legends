@@ -23,11 +23,11 @@ Files in `shared/` are copies: edit the root `shared/` of the legends repo and r
 ## js/data.js (354 lines) - Clubs and 2027 line-ups
 FL.POS:5, FL.POS_NAME:6, FL.CLUBS:18, FL.SHORT:255, FL.DATA_NOTE:278, FL.MOVES28:280, FL.PNG:302, FL.LINEUPS28:328
 
-## js/ratings.js (133 lines) - Attributes and OVR
-FL.hash:3, FL.rng:11, FL.ATTR:20, FL.SHAPE:22, FL.WEIGHT:33, FL.ovr:44, FL.makePlayer:53, FL.teams:79, FL.squads28:93, FL.squads28.png:116, FL.SLOTS:119, FL.DEFAULT9:120, FL.roles:123, top:124, FL.avg:127, FL.teamStats:128
+## js/ratings.js (159 lines) - Attributes and OVR
+FL.hash:3, FL.rng:11, FL.ATTR:20, FL.SHAPE:22, FL.ROLE:36, FL.BODY:48, FL.contact:49, FL.physique:50, FL.WEIGHT:59, FL.ovr:70, FL.makePlayer:79, FL.teams:105, FL.squads28:119, FL.squads28.png:142, FL.SLOTS:145, FL.DEFAULT9:146, FL.roles:149, top:150, FL.avg:153, FL.teamStats:154
 
-## js/looks.js (106 lines) - What each player looks like: height in cm, weight in kg, then three marks
-FL.LOOKS:6, FL.realLook:85
+## js/looks.js (130 lines) - What each player looks like: height in cm, weight in kg, then three marks
+FL.LOOKS:7, FL.SIZE:87, FL.sizeOf:99, FL.realLook:105
 
 ## js/people.js (45 lines) - Age in 2027 and Origin state for each player, in jersey order (Q Queensland, N New South Wales, x neither)
 FL.PEOPLE:4, FL.ORIGIN:24, FL.TRAITS:28, FL.NAMES:34
@@ -38,11 +38,11 @@ FL.store:4, K:5, ready:11, local:20, push:28, pull:61, save:86, load:99, wipe:10
 ## js/save.js (54 lines) - Settings and records, kept in this browser only
 FL.save:3
 
-## js/league.js (1093 lines) - The league behind both careers: contracts, transfers, calendar, ladder, finals, Origin and ageing
-FL.league:4, rnd:27, pick:33, last:56, home:68, val:85, news:144, zero:208, gen:213, season:240, pois:272, st:285, credit:317, table:333, setFinals:370, step:426, vote:452, finalsNext:471, W:472, group:543, id:549, confirmed:561, chiefs:589, chiefsCap:614, rep:656, move:682, freeNum:691, best:729, need:736, replace:743, quiet:760, market:782, fill:875
+## js/league.js (1084 lines) - The league behind both careers: contracts, transfers, calendar, ladder, finals, Origin and ageing
+FL.league:4, rnd:27, pick:33, last:56, home:68, val:85, news:135, zero:199, gen:204, season:231, pois:263, st:276, credit:308, table:324, setFinals:361, step:417, vote:443, finalsNext:462, W:463, group:534, id:540, confirmed:552, chiefs:580, chiefsCap:605, rep:647, move:673, freeNum:682, best:720, need:727, replace:734, quiet:751, market:773, fill:866
 
-## js/sim.js (2024 lines) - Match engine: rules, movement and AI
-cl:11, Match:81, dir:170, fx:173, wx:176, team:179, ev:182, att:185, side:190, kicker:194, captain:199, near:204, form:217, boost:222, wait:231, speed:236, take:248, mine:251, give:254, pick:272, kickoff:282, landing:353, setup:363, setLanes:412, turnover:430, dropout:442, checkTime:452, finish:479, mates:488, longMate:506, support:517, join:542, pass:560, tall:593, hang:596, kick:599, aimRange:633, aiming:636, arc:652, kickTo:656, underIt:671, tryCatch:694, inRange:702, goalOffer:707, wantGoal:715, passBack:725, goalAim:754, fieldGoalOK:789, fieldGoal:792, special:831, evade:847, tackle:858, behind:901, tap:906, late:921, release:934, made:941, style:1000, foulRisk:1032, foul:1035, sub:1058, report:1074, error:1083, tryScored:1089, conversion:1119, drift:1150, convStep:1153, step:1194, move:1255, ballStep:1348, spill:1500, claim:1506, close:1528, fresh:1531, contact:1535, aiEvade:1555, user:1566, think:1651, defend:1824, carrier:1914, best:2016, FL.points:2020, FL.Match:2021, FL.FIELD:2022
+## js/sim.js (2072 lines) - Match engine: rules, movement and AI
+cl:11, Match:92, dir:181, fx:184, wx:187, team:190, ev:193, att:196, body:202, side:209, kicker:213, captain:218, near:223, form:236, boost:241, wait:250, speed:255, beaten:270, lose:274, heavy:277, puff:281, take:286, mine:289, give:292, pick:310, kickoff:320, landing:391, setup:401, setLanes:450, turnover:468, dropout:480, checkTime:490, finish:517, mates:526, longMate:544, support:555, join:580, pass:598, tall:631, hang:634, kick:637, aimRange:671, aiming:674, arc:690, kickTo:694, underIt:709, tryCatch:732, inRange:740, goalOffer:745, wantGoal:753, passBack:763, goalAim:792, fieldGoalOK:827, fieldGoal:830, special:869, evade:885, tackle:897, behind:942, tap:947, late:963, release:976, made:983, style:1042, foulRisk:1074, foul:1077, sub:1100, report:1117, error:1126, tryScored:1132, conversion:1162, drift:1193, convStep:1196, step:1237, move:1298, ballStep:1395, spill:1547, claim:1553, close:1575, fresh:1578, contact:1582, aiEvade:1602, user:1613, think:1699, defend:1872, carrier:1962, best:2064, FL.points:2068, FL.Match:2069, FL.FIELD:2070
 
 ## js/sprites.js (1523 lines) - Pixel art, all drawn in code: players, ball, crowd, grounds
 hex:6, dk:8, Px:12, constructor:13, set:18, rect:23, disc:26, line:31, outline:38, blit:59, mix:1061, dip:1077, FL.tallK:1099, tall:1100, FL.handOf:1105, drawPlayer:1109, arm:1118, leg:1124, bl:1134, FL.kitRGB:1210, canvas:1211, FL.playerSheet:1217, FL.px:1228, FL.ballTex:1229, FL.CAM:1243, crowd:1247, boards:1270, num:1295, paint:1312, FL.ground:1351, P2:1368, quad:1371, seg:1395, FL.postsTex:1444, FL.kickView:1488

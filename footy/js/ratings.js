@@ -30,6 +30,32 @@ FL.SHAPE = {
   '2R': { spd: -7, acc: -5, str: 5, tac: 4, pas: -12, kic: -34, sta: 3, awa: -1, agi: -8, def: 4, han: -1 },
   LK: { spd: -11, acc: -7, str: 4, tac: 6, pas: -2, kic: -24, sta: 6, awa: 3, agi: -9, def: 5, han: 0 }
 };
+// What his position and his body do to a man in a match, in rating points on top of his own attributes (so two men of the same
+// position stay different). Used by the match engine for running, stepping, fending and tackling; OVR and saves are not touched.
+// ROLE: runners (FB W C FE HB) are quick on their feet, contact men (PR 2R LK HK) stop people.
+FL.ROLE = {
+  FB: { spd: 1, acc: 2, agi: 3, tac: -3, def: -2 },
+  W: { spd: 1, acc: 2, agi: 3, tac: -3, def: -2 },
+  C: { spd: 1, acc: 1, agi: 2, tac: -2, def: -1 },
+  FE: { spd: -2, acc: 1, agi: 3, tac: -3, def: -2 },
+  HB: { spd: -4, acc: 1, agi: 3, tac: -3, def: -2 },
+  PR: { str: 2, tac: 5, def: 4 },
+  HK: { tac: 4, def: 3 },
+  '2R': { str: 2, tac: 5, def: 3 },
+  LK: { str: 2, tac: 5, def: 4 }
+};
+// BODY: points for each 10 kg above 97, and for each 10 cm above 185
+FL.BODY = { spd: [-1.6, -0.6], acc: [-2.6, -1.2], agi: [-2.4, -1.4], str: [3, 0.6], tac: [1, 0.4] };
+FL.contact = (pos) => pos === 'PR' || pos === 'HK' || pos === '2R' || pos === 'LK';
+FL.physique = (d) => {
+  const z = d.look && d.look.kg ? d.look : FL.sizeOf(d.name, d.pos, d.look && d.look.cm),
+    o = { kg: z.kg, cm: z.cm };
+  for (const k of FL.ATTR) {
+    const [w, h] = FL.BODY[k] || [0, 0];
+    o[k] = ((FL.ROLE[d.pos] || {})[k] || 0) + ((z.kg - 97) / 10) * w + ((z.cm - 185) / 10) * h;
+  }
+  return o;
+};
 FL.WEIGHT = {
   FB: { spd: 3, acc: 2, agi: 3, awa: 3, han: 2, pas: 1 },
   W: { spd: 4, acc: 3, agi: 2, han: 2, str: 1 },

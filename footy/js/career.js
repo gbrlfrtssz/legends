@@ -347,7 +347,7 @@ FL.career = (() => {
       R = own ? myRoles() : null,
       head =
         `<div class="dh">${btn('back', 'Back')}<div class="ov">${L.ovr(p)}</div><div><h2>${esc(p.n)}${own ? marks(p, R) : ''}</h2><span>${FL.POS_NAME[p.p]}, ${p.g}` +
-        `, ${L.name(p.c)}${p.st !== 'x' ? `, ${p.st === 'Q' ? 'QLD' : 'NSW'}` : ''}${tr ? `. ${tr[0]}` : ''}</span></div>` +
+        `, ${L.look(p).cm} cm, ${L.look(p).kg} kg, ${L.name(p.c)}${p.st !== 'x' ? `, ${p.st === 'Q' ? 'QLD' : 'NSW'}` : ''}${tr ? `. ${tr[0]}` : ''}</span></div>` +
         `${own && !S.hero ? ui.roleBtns('data-a="role" data-v', S.cap === p.i || p === R.cap, S.kk === p.i || p === R.kick) : ''}</div>`;
     if (bid) {
       const v = L.value(p),

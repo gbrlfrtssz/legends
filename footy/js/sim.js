@@ -72,6 +72,17 @@ window.FL = window.FL || {};
   // the runner (strength or agility) and the tackler (mostly tackling) are worth. fast: running flat out makes it harder to change
   // direction. own, other: evens out what the level already gives the computer (tac in DIFF), for your runners and for theirs. timed: a tackle the person playing times himself, from the front.
   const EVADE = { fend: 0.84, step: 0.78, gap: 0.09, fast: 0.02, timed: 0.06, min: 0.6, max: 0.96, slow: 0.24, down: 1.25, own: -0.12, other: 0.08 };
+  // big men: under this speed rating every point costs less, so a prop is clearly slower but not out of the game in open space
+  const BIG = { from: 74, keep: 0.72 };
+  // contact: what ten kilos between the two men are worth in a tackle, and what ten points of agility are worth against a step
+  const MASS = { tackle: 0.02, feet: 0.015 };
+  // breath: seconds a man of 97 kg runs flat out before he slows (free), how much each 10 kg takes away from that (kg), how fast the
+  // speed goes after it (fade, a share per second, more for the heavy) and the most he can lose (most). burn: stamina that costs.
+  // rest: how fast he gets it back. A prop goes hard for a moment and then dies in open space; a light man keeps going.
+  const GAS = { free: 2.9, kg: 0.95, fade: 0.032, most: 0.17, burn: 3, rest: 1.6 };
+  // one on one nothing is certain: the surest tackle still fails now and then, the worst one sometimes works.
+  // after: a man who missed runs at this share of the runner's speed until that run is over
+  const SOLO = { min: 0.14, max: 0.93, after: 0.88 };
   const LANE = [3, 9.8, 16.6, 23.4, 30.2, 37].map((y) => y * K);
   // slot order: 0 FB 1 W 2 C 3 FE 4 HB 5 W 6 PR 7 HK 8 LK. Lanes run from the right touchline to the left one, as the team
   // faces: 2 and 3 on the right with the halfback inside them, the middle men in the middle, the five-eighth and 5 on the left.
@@ -185,7 +196,15 @@ window.FL = window.FL || {};
     att(p, k) {
       const tight = this.big || this.golden || (this.half === 2 && this.clock < 30 && Math.abs(this.score[0] - this.score[1]) <= 6),
         tr = p.d.trait;
-      return p.d.a[k] * (1 + p.form * 0.006) + (this.fire[p.t] > 0 ? 5 : 0) + (tight ? (tr === 'clutch' ? 4 : tr === 'nervy' ? -3 : 0) : 0);
+      return (p.d.a[k] + this.body(p)[k]) * (1 + p.form * 0.006) + (this.fire[p.t] > 0 ? 5 : 0) + (tight ? (tr === 'clutch' ? 4 : tr === 'nervy' ? -3 : 0) : 0);
+    }
+    // position and size, in rating points (FL.physique); worked out again when a substitute takes the place
+    body(p) {
+      if (p.bodyOf !== p.d) {
+        p.bodyOf = p.d;
+        p.body = FL.physique(p.d);
+      }
+      return p.body;
     }
     side(t, y) {
       return t ? y : WID - y;
@@ -234,8 +253,9 @@ window.FL = window.FL || {};
       this.next = fn;
     }
     speed(p) {
-      let v = 5.6 + (this.att(p, 'spd') - 55) * 0.085;
-      v *= 0.84 + (0.16 * p.stam) / 100;
+      const s = this.att(p, 'spd');
+      let v = 5.6 + ((s < BIG.from ? BIG.from - (BIG.from - s) * BIG.keep : s) - 55) * 0.085;
+      v *= (0.84 + (0.16 * p.stam) / 100) * (1 - this.puff(p));
       if (this.ball.c === p) v *= 1.02;
       if (p.slowT > 0) v *= 0.55;
       if (p.run > 0) v *= 1.06;
@@ -243,7 +263,25 @@ window.FL = window.FL || {};
       v *= 1.2;
       if (this.ball.c === p) v *= 1.06;
       if (this.human) v *= p.t ? this.diff.spd : p.id === this.ctl ? 1.02 : this.diff.mate;
+      if (this.beaten(p)) v = Math.min(v, this.speed(this.ball.c) * SOLO.after);
       return v;
+    }
+    // he went for this runner and missed: for the rest of that run he only trails behind, somebody else has to make the tackle
+    beaten(p) {
+      const c = this.ball.c;
+      return !!c && !!p.lost && p.lost.c === c && p.lost.got === c.got;
+    }
+    lose(d, c) {
+      d.lost = { c, got: c.got };
+    }
+    heavy(p) {
+      return (this.body(p).kg - 97) / 10;
+    }
+    // the share of his speed that a long run has cost him so far
+    puff(p) {
+      const h = this.heavy(p),
+        free = Math.max(0.9, GAS.free - h * GAS.kg + (this.att(p, 'sta') - 82) * 0.03);
+      return cl(((p.dash || 0) - free) * GAS.fade * cl(1 + h * 0.3, 0.4, 1.9), 0, GAS.most);
     }
     take(id) {
       this.ctl = this.lock ?? id;
@@ -852,8 +890,9 @@ window.FL = window.FL || {};
           : this.att(d, 'tac') * 0.6 + this.att(d, 'def') * 0.4,
         fast = cl(Math.hypot(c.vx, c.vy) - 8, 0, 4) * EVADE.fast,
         timed = this.human && d.id === this.ctl && kind !== 'wrap' && (d.x - c.x) * this.dir(c.t) > 0 ? EVADE.timed : 0,
+        feet = fend ? 0 : cl((this.att(c, 'agi') - this.att(d, 'agi')) / 10, -2, 3) * MASS.feet, // heavy feet are easier to step around
         lvl = !this.human ? 0 : c.t === 0 ? EVADE.own : EVADE.other;
-      return cl((fend ? EVADE.fend : EVADE.step) - ((run - stop) / 10) * EVADE.gap + fast + timed + lvl, EVADE.min, EVADE.max);
+      return cl((fend ? EVADE.fend : EVADE.step) - ((run - stop) / 10) * EVADE.gap - feet + fast + timed + lvl, EVADE.min, EVADE.max);
     }
     tackle(d, c, kind) {
       // kind: wrap | dive | hit
@@ -861,7 +900,7 @@ window.FL = window.FL || {};
       d.cd = kind === 'wrap' ? 0.35 : 0.8;
       const T = this.att(d, 'tac') * 0.6 + this.att(d, 'def') * 0.2 + this.att(d, 'str') * 0.2,
         C = this.att(c, 'str') * 0.5 + this.att(c, 'agi') * 0.5;
-      let p = { wrap: 0.84, dive: 0.78, hit: 0.58 }[kind] + ((T - C) / 100) * 0.75;
+      let p = { wrap: 0.87, dive: 0.81, hit: 0.6 }[kind] + ((T - C) / 100) * 0.75 + ((this.body(d).kg - this.body(c).kg) / 10) * MASS.tackle;
       const z = this.close(c.t, c.x);
       if (kind === 'wrap' && this.human && d.id === this.ctl) p -= 0.1 * (1 - z);
       p += GOALLINE.hit * z;
@@ -875,6 +914,7 @@ window.FL = window.FL || {};
       const tired = 1 + 0.25 * Math.max(0, (c.tricks || 1) - 1) + GOALLINE.trick * z;
       const trick = c.fend > 0 || c.step > 0;
       if (trick) p *= Math.min(0.98, this.evade(d, c, kind) * tired);
+      if (!help) p = cl(p, SOLO.min, SOLO.max);
       if (help === 1) p = Math.max(p + 0.3, 0.92 - (trick ? 0.08 : 0));
       else if (help > 1) p = 0.97; // one on one is a contest; two or three men nearly always bring him down
       const over =
@@ -885,6 +925,7 @@ window.FL = window.FL || {};
             (c.step > 0 || c.fend > 0 ? 0.12 : 0) -
             Math.min(2, help) * 0.06; // a strong runner a step away can still crash over
       if (!over && this.r() < cl(p, 0.06, 0.97)) return this.made(d, c, kind === 'hit', kind);
+      this.lose(d, c);
       d.st = 'miss';
       d.tm = trick ? EVADE.down : kind === 'wrap' ? 1.3 : 1.5;
       d.vx = c.vx * 0.25;
@@ -909,6 +950,7 @@ window.FL = window.FL || {};
       const p =
         base + (this.att(d, 'tac') - this.att(c, 'agi')) / 160 - (Math.hypot(c.x - d.x, c.y - d.y) - 1.8) * 0.12 - (c.step > 0 ? 0.25 : 0);
       if (this.r() < cl(p, 0.12, 0.88)) return this.made(d, c, false, 'tap');
+      this.lose(d, c);
       d.st = 'miss';
       d.tm = 1.2;
       d.kn = 0;
@@ -1067,6 +1109,7 @@ window.FL = window.FL || {};
       p.d = n;
       p.s = { m: 0, tk: 0, lb: 0, tr: 0, er: 0, as: 0 };
       p.stam = 100;
+      p.dash = 0;
       p.form = 0;
       this.ev('sub', { p, out, on: n });
     }
@@ -1316,9 +1359,13 @@ window.FL = window.FL || {};
           else if (p.t !== this.poss && this.phase === 'live' && Math.abs(look) > 1.5) p.face = Math.sign(look);
           else if (this.phase === 'ptb' || p === this.ball.c) p.face = D;
           const sp = Math.hypot(p.vx, p.vy);
-          p.stam = cl(p.stam + (sp > 5 ? -1.15 * (1.5 - this.att(p, 'sta') / 140) : 2.6) * dt, 25, 100);
+          const flat = sp > 6.6;
+          p.dash = flat ? (p.dash || 0) + dt : Math.max(0, (p.dash || 0) - dt * GAS.rest);
+          const cost = 1.15 * (1.5 - this.att(p, 'sta') / 140) * cl(1 + this.heavy(p) * 0.2, 0.65, 1.5) + (this.puff(p) > 0 ? GAS.burn : 0);
+          p.stam = cl(p.stam + (sp > 5 ? -cost : 2.6) * dt, 25, 100);
         } else {
           const f = Math.exp(-dt * 4);
+          p.dash = Math.max(0, (p.dash || 0) - dt * GAS.rest);
           p.vx *= f;
           p.vy *= f;
         }
@@ -1629,6 +1676,7 @@ window.FL = window.FL || {};
             p.y = lerp(p.y, c.y, 0.6);
             this.tackle(p, c, kind);
           } else {
+            this.lose(p, c);
             p.st = 'miss';
             p.tm = 0.7;
             p.vx = ((c.x - p.x) / d) * 9;
