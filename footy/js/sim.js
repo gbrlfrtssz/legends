@@ -6,8 +6,9 @@ const LEN = 100, WID = 46, K = WID / 40, GOAL = 8, MID = WID / 2, G = 20;
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 // spd, mate: running speed of the other team and of your own men. skill: how often they step, fend and go for a tackle.
 // line: how fast their defence comes up. two: seconds before a second man joins the tackle. read: how well their ball carrier looks for space.
-const DIFF = { Easy: { wind: .6, spd: 1.01, skill: .95, mate: 1.03, line: .78, slide: 7, up: 6.5, two: .4, three: .4, read: .7, tac: -.02, own: .35 }, Normal: { wind: 1, spd: 1.07, skill: 1.65, mate: .99, line: .92, slide: 7, up: 6, two: .15, three: .2, read: 1.5, tac: .1, own: .58 }, Hard: { wind: 1.25, spd: 1.085, skill: 1.85, mate: .97, line: .97, slide: 6, up: 5.6, two: .1, three: .18, read: 1.7, tac: .14, own: .72 } };
+const DIFF = { Easy: { wind: .6, spd: 1.01, skill: .95, mate: 1.03, line: .78, slide: 7, up: 6.5, two: .4, three: .4, read: .7, tac: -.02, own: .35, barge: .3 }, Normal: { wind: 1, spd: 1.07, skill: 1.65, mate: .99, line: .92, slide: 7, up: 6, two: .15, three: .2, read: 1.5, tac: .1, own: .58, barge: .5 }, Hard: { wind: 1.25, spd: 1.085, skill: 1.85, mate: .97, line: .97, slide: 6, up: 5.6, two: .1, three: .18, read: 1.7, tac: .14, own: .72, barge: .75 } };
 const OWN = { two: .3, three: .3, line: .95, slide: 3, up: 5.6 };      // how the team without a level set defends: the person's own men
+const GOALLINE = { hit: .04, trick: 0, line: .06, read: .5, pack: .1, slide: 1.2, barge: .42, start: .38 };      // on their own line men tackle harder, are fooled less and come up faster
 const REACT = .9;
 const FWD = .0175, KNO = .0165;      // a pass goes wrong about three times in a hundred: half forward, half knocked on
 const LANE = [3, 9.8, 16.6, 23.4, 30.2, 37].map((y) => y * K);
@@ -205,12 +206,13 @@ class Match {
     d.cd = kind === 'wrap' ? .35 : .8;
     const T = this.att(d, 'tac') * .6 + this.att(d, 'def') * .2 + this.att(d, 'str') * .2, C = this.att(c, 'str') * .5 + this.att(c, 'agi') * .5;
     let p = { wrap: .84, dive: .78, hit: .58 }[kind] + (T - C) / 100 * .75;
-    if (kind === 'wrap' && this.human && d.id === this.ctl) p -= .1;
-    const help = this.team(d.t).filter((q) => q !== d && (q.st === 'up' || (q.st === 'miss' && q.tm > .5)) && Math.hypot(q.x - c.x, q.y - c.y) < 3.4).length;
+    const z = this.close(c.t, c.x); if (kind === 'wrap' && this.human && d.id === this.ctl) p -= .1 * (1 - z); p += GOALLINE.hit * z;
+    const help = this.team(d.t).filter((q) => q !== d && (q.st === 'up' || (q.st === 'miss' && q.tm > .5)) && Math.hypot(q.x - c.x, q.y - c.y) < 3.4 + z).length;
     p *= .82 + .18 * d.stam / 100; if (this.human && d.t === 1) p += this.diff.tac; if (c.beat) p += .08 * c.beat; p += (60 - c.stam) / 400;
-    const tired = 1 + .8 * Math.max(0, (c.tricks || 1) - 1); if (c.fend > 0) p *= Math.min(.95, (.56 - (this.att(c, 'str') - 80) / 160) * tired); if (c.step > 0) p *= Math.min(.95, (.42 - (this.att(c, 'agi') - 80) / 220) * tired);
+    const tired = 1 + .8 * Math.max(0, (c.tricks || 1) - 1) + GOALLINE.trick * z; if (c.fend > 0) p *= Math.min(.95, (.56 - (this.att(c, 'str') - 80) / 160) * tired); if (c.step > 0) p *= Math.min(.95, (.42 - (this.att(c, 'agi') - 80) / 220) * tired);
     if (help === 1) p = Math.max(p + .3, .92 - (c.fend > 0 || c.step > 0 ? .14 : 0)); else if (help > 1) p = .97;   // one on one is a contest; two or three men nearly always bring him down
-    if (this.r() < cl(p, .06, .97)) return this.made(d, c, kind === 'hit', kind);
+    const over = this.fx(c.t, c.x) > 96.8 && this.r() < GOALLINE.barge * (this.human && c.t === 1 ? this.diff.barge : 1) + (this.att(c, 'str') - this.att(d, 'str')) / 200 + (c.step > 0 || c.fend > 0 ? .12 : 0) - Math.min(2, help) * .06;      // a strong runner a step away can still crash over
+    if (!over && this.r() < cl(p, .06, .97)) return this.made(d, c, kind === 'hit', kind);
     d.st = 'miss'; d.tm = kind === 'wrap' ? 1.3 : 1.5; d.vx = c.vx * .25; d.vy = (d.y - c.y) * 2; d.kn = c.fend > 0 ? 1 : 0; c.beat++; c.slowT = c.fend > 0 || c.step > 0 ? .05 : .15; this.form(c, 1); this.form(d, -1); this.boost(c.t, 9); this.ev('beat', { p: c, d, fend: c.fend > 0 });
     
   }
@@ -346,7 +348,8 @@ class Match {
     if (p.t !== t) { this.tk = 1; if (!b.bounced && pf < 0) return this.turnover(p.t, this.wx(p.t, 20), MID, '20M RESTART'); } else { this.tk = 1; this.boost(t, 18); this.ev('regather', { p }); }
     this.passes = 0; this.give(p); p.anim = 'catch'; p.animT = .22; this.liveT = 1; this.setLanes(p.t, [p]); this.setLanes(1 - p.t, []); this.ev('catch'); if (this.fx(p.t, p.x) >= LEN) this.tryScored(p);
   }
-  fresh(c) { return c === this.dh && this.passes === 0 && this.liveT < 1 && Math.abs(c.x - c.gx) < 5; } // the man starting the play gets a moment before anyone may tackle him
+  close(t, x) { return cl((this.fx(t, x) - 80) / 15, 0, 1); }      // how much the try line is under threat: nothing 20 metres out, everything from 5
+  fresh(c) { const o = Math.max(GOALLINE.start, 1 - this.close(c.t, c.gx)); return c === this.dh && this.passes === 0 && this.liveT < o && Math.abs(c.x - c.gx) < 5 * o; } // the man starting the play gets a moment before anyone may tackle him
   contact() {
     const c = this.ball.c; if (!c || c.st !== 'up' || this.phase !== 'live' || this.fresh(c)) return; const cf = this.fx(c.t, c.x);
     if (!c.lbk && cf - this.fx(c.t, c.gx) > 9 && cf < 97 && this.team(1 - c.t).filter((d) => this.fx(c.t, d.x) > cf).length <= 2) { c.lbk = 1; c.s.lb++; this.stat[c.t].breaks++; this.boost(c.t, 14); this.ev('break', { p: c }); }
@@ -388,7 +391,7 @@ class Match {
     if (this.phase === 'ptb' || this.phase === 'stop' || this.phase === 'fall') {
       const bf = this.fx(A, b.x), stop = this.phase === 'stop';
       for (const p of this.team(A)) { if (p.st === 'ptb') continue; p.sf = 1.45; if (this.fgSet && p === this.fgSet.k && !stop) { p.tx = this.fgSet.x; p.ty = this.fgSet.y; p.sf = 1.9; continue; } if (p === this.dh && !stop) { p.tx = b.x - d * 1.5; p.ty = b.y; p.sf = 1.9; } else { const dep = p.i === 0 && Math.abs(p.lane - b.y) < 8 ? 9 : 4.2 + Math.abs(p.lane - b.y) * .2; p.tx = this.wx(A, Math.max(-6, bf - dep)); p.ty = p.lane || p.y; if (this.phase === 'ptb' && this.timer < .42) { p.tx = this.wx(A, bf - Math.max(1, dep * .3)); p.sf = .95; } } }      // the line starts to run just before the ball is played
-      for (const p of this.team(D)) { p.sf = 1.5; if (p === this.marker && !stop) { p.tx = b.x + d * 3.4; p.ty = b.y + (b.y > MID ? -1.6 : 1.6); } else if (p.i === 0) { p.tx = this.wx(A, Math.min(bf + 24, 102)); p.ty = lerp(MID, b.y, .6); } else { p.tx = this.wx(A, Math.min(bf + 11, 100.3)); p.ty = p.lane || p.y; } }
+      for (const p of this.team(D)) { p.sf = 1.5; if (p === this.marker && !stop) { p.tx = b.x + d * 3.4; p.ty = b.y + (b.y > MID ? -1.6 : 1.6); } else if (p.i === 0) { const z = this.close(A, b.x); p.tx = this.wx(A, Math.min(bf + 24, 102 - z * 1.2)); p.ty = lerp(MID, b.y, .6 + .25 * z); } else { p.tx = this.wx(A, Math.min(bf + 11, 100.3)); p.ty = lerp(p.lane || p.y, b.y, GOALLINE.pack * this.close(A, b.x)); } }
       return;
     }
     if (this.phase === 'kickoff') {
@@ -413,18 +416,18 @@ class Match {
       if (p === c) { p.sf = 1; if (this.fgSet && this.fgSet.k === p) { p.tx = p.x; p.ty = p.y; } else if (!this.mine(p) && b.c === p) this.carrier(p, dt); else { p.tx = p.x + d * 6; p.ty = p.y; if (b.mode === 'pass') { const f = this.fx(A, p.x); p.sf = b.fwd ? 1.2 : f > b.line + 1.2 ? .75 : 1.1; } } continue; }
     }
     this.support(c, A, d, cf);
-    this.defend(b.mode === 'pass' && b.from.st === 'up' && b.pt < b.pd * (this.human && D === 0 ? this.diff.own : REACT) ? b.from : c, A, D, d, dt);
+    this.defend(b.mode === 'pass' && b.from.st === 'up' && b.pt < b.pd * (this.human && D === 0 ? this.diff.own : REACT) * (1 - (this.human && D === 0 ? .85 : GOALLINE.read) * this.close(A, b.from ? b.from.x : c.x)) ? b.from : c, A, D, d, dt);
   }
   // defenders answer to the man with the ball, and a pass takes them a moment to read
   defend(c, A, D, d, dt) {
     const b = this.ball, cf = this.fx(A, c.x);
     const chase = this.team(D).filter((p) => p.st === 'up').map((p) => { const goal = this.fx(A, p.x) - cf; return [p, Math.hypot(p.x - c.x, p.y - c.y) + (goal < -.5 ? 5 : 0) + (p.i === 0 && goal > 6 ? 6 : 0)]; }).sort((x, y) => x[1] - y[1]).map((x) => x[0]);
-    const late = this.liveT < .3, hold = this.fresh(c), kept = b.c ? this.t - c.got : 0, Q = this.human && D === 1 ? this.diff : OWN;      // the longer one man keeps the ball, the more defenders close on him; a pass starts that again and leaves them inside
+    const z = this.close(A, c.x), late = this.liveT < .3 * (1 - z), hold = this.fresh(c), kept = b.c ? this.t - c.got : 0, Q0 = this.human && D === 1 ? this.diff : OWN, Q = z ? { ...Q0, two: Q0.two * (1 - .8 * z), three: Q0.three * (1 - .6 * z), up: lerp(Q0.up, 1, z), line: Q0.line + GOALLINE.line * z, slide: lerp(Q0.slide, GOALLINE.slide, z) } : Q0;      // the longer one man keeps the ball, the more defenders close on him; a pass starts that again and leaves them inside
     const rest = chase.filter((p, k) => k > 0 && p.i !== 0).sort((p, q) => p.y - q.y), wide = this.team(A).filter((q) => q !== c && q.st === 'up' && q.i !== 0).sort((p, q) => p.y - q.y), mark = new Map(rest.map((p, k) => [p, wide[Math.min(wide.length - 1, Math.floor((k + .5) / rest.length * wide.length))]]));      // the others each take a supporter, standing on his inside
     chase.forEach((p, k) => {
       const g = this.fx(A, p.x) - cf, dist = Math.hypot(p.x - c.x, p.y - c.y); p.sf = 1;
       if (late || (hold && p === this.marker && this.liveT < .75)) { p.tx = p.x; p.ty = p.y; return; }
-      if (k < 1 || g < 0 || dist < 3.2 || (k < 2 && kept > Q.two) || (k < 3 && kept > Q.two + Q.three) || (k < 4 && kept > Q.two + Q.three * 2)) { const l = cl(dist / 13, 0, .9); p.tx = c.x + c.vx * l + (g > 0 ? 0 : d * .6); p.ty = c.y + c.vy * l; p.sf = g < 0 ? .97 : .98; }
+      if (k < 1 || g < 0 || dist < 3.2 || (k < 2 && kept > Q.two) || (k < 3 && kept > Q.two + Q.three) || (k < 4 && kept > Q.two + Q.three * 2)) { const l = cl(dist / 13, 0, .9); p.tx = c.x + c.vx * l + (g > 0 ? 0 : d * .6); p.ty = c.y + c.vy * l; p.sf = (g < 0 ? .97 : .98) + GOALLINE.line * z; }
       else if (p.i === 0) { p.tx = this.wx(A, Math.min(cf + (cf > 80 ? 7 : 15), 101)); p.ty = lerp(p.y, c.y, .85); p.sf = .9; }
       else { const m = mark.get(p), ty = m ? m.y + Math.sign(c.y - m.y) * Q.slide : lerp(p.lane, c.y, .3); p.tx = this.wx(A, Math.min(cf + Q.up + Math.abs(ty - c.y) * .1, 100.5)); p.ty = ty; p.sf = (this.tk === 6 ? .8 : 1) * Q.line; }
       if (hold) return; if (g < 0 && p.cd <= 0 && !(this.human && p.id === this.ctl && p.t === 0) && this.behind(p, c, 2.8) && this.r() < dt * (p.t === 1 && this.human ? .8 * this.diff.skill : 1)) return this.tap(p, c, .5); if (this.phase !== 'live') return; if (p.t === 1 && this.human && dist < 2.6 && dist > 1.2 && p.cd <= 0 && g > -.5 && this.r() < dt * .7 * this.diff.skill) { this.aiEvade(c); this.tackle(p, c, this.r() < .5 ? 'hit' : 'dive'); }
