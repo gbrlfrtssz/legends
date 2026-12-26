@@ -41,8 +41,8 @@ FL.save:3
 ## js/league.js (1093 lines) - The league behind both careers: contracts, transfers, calendar, ladder, finals, Origin and ageing
 FL.league:4, rnd:27, pick:33, last:56, home:68, val:85, news:144, zero:208, gen:213, season:240, pois:272, st:285, credit:317, table:333, setFinals:370, step:426, vote:452, finalsNext:471, W:472, group:543, id:549, confirmed:561, chiefs:589, chiefsCap:614, rep:656, move:682, freeNum:691, best:729, need:736, replace:743, quiet:760, market:782, fill:875
 
-## js/sim.js (1995 lines) - Match engine: rules, movement and AI
-cl:11, Match:81, dir:170, fx:173, wx:176, team:179, ev:182, att:185, side:190, kicker:194, captain:199, near:204, form:217, boost:222, wait:231, speed:236, take:248, mine:251, give:254, pick:272, kickoff:282, landing:353, setup:363, setLanes:412, turnover:430, dropout:442, checkTime:452, finish:479, mates:488, longMate:506, support:517, join:542, pass:560, tall:593, hang:596, kick:599, aimRange:633, aiming:636, arc:652, kickTo:656, underIt:671, tryCatch:694, inRange:702, goalOffer:707, wantGoal:715, passBack:725, goalAim:754, fieldGoalOK:789, fieldGoal:792, special:831, evade:847, tackle:858, behind:900, tap:905, made:918, style:976, foulRisk:1008, foul:1011, sub:1034, report:1050, error:1059, tryScored:1065, conversion:1095, drift:1126, convStep:1129, step:1170, move:1229, ballStep:1322, spill:1474, claim:1480, close:1502, fresh:1505, contact:1509, aiEvade:1529, user:1540, think:1625, defend:1795, carrier:1885, best:1987, FL.points:1991, FL.Match:1992, FL.FIELD:1993
+## js/sim.js (2024 lines) - Match engine: rules, movement and AI
+cl:11, Match:81, dir:170, fx:173, wx:176, team:179, ev:182, att:185, side:190, kicker:194, captain:199, near:204, form:217, boost:222, wait:231, speed:236, take:248, mine:251, give:254, pick:272, kickoff:282, landing:353, setup:363, setLanes:412, turnover:430, dropout:442, checkTime:452, finish:479, mates:488, longMate:506, support:517, join:542, pass:560, tall:593, hang:596, kick:599, aimRange:633, aiming:636, arc:652, kickTo:656, underIt:671, tryCatch:694, inRange:702, goalOffer:707, wantGoal:715, passBack:725, goalAim:754, fieldGoalOK:789, fieldGoal:792, special:831, evade:847, tackle:858, behind:901, tap:906, late:921, release:934, made:941, style:1000, foulRisk:1032, foul:1035, sub:1058, report:1074, error:1083, tryScored:1089, conversion:1119, drift:1150, convStep:1153, step:1194, move:1255, ballStep:1348, spill:1500, claim:1506, close:1528, fresh:1531, contact:1535, aiEvade:1555, user:1566, think:1651, defend:1824, carrier:1914, best:2016, FL.points:2020, FL.Match:2021, FL.FIELD:2022
 
 ## js/sprites.js (1523 lines) - Pixel art, all drawn in code: players, ball, crowd, grounds
 hex:6, dk:8, Px:12, constructor:13, set:18, rect:23, disc:26, line:31, outline:38, blit:59, mix:1061, dip:1077, FL.tallK:1099, tall:1100, FL.handOf:1105, drawPlayer:1109, arm:1118, leg:1124, bl:1134, FL.kitRGB:1210, canvas:1211, FL.playerSheet:1217, FL.px:1228, FL.ballTex:1229, FL.CAM:1243, crowd:1247, boards:1270, num:1295, paint:1312, FL.ground:1351, P2:1368, quad:1371, seg:1395, FL.postsTex:1444, FL.kickView:1488
@@ -53,11 +53,11 @@ FL.VENUES:5, FL.GROUND_OF:212, FL.ORIGIN_GAMES:234, FL.venue:239, shade:251, FL.
 ## js/audio.js (278 lines) - Whistles, hits and music are made with the Web Audio API
 FL.sound:3, start:9, tone:28, burst:42, stadium:68, lay:77, crowd:119, fan:130, F:178, tackle:180, bighit:184, kick:190, beat:194, flame:202, firework:207, sad:211, champ:214, whistle:233, siren:236, try:240, music:251, levels:272
 
-## js/input.js (126 lines) - Touch stick and buttons, plus keyboard for a computer
-FL.input:3, press:28, read:41, clear:57
+## js/input.js (135 lines) - Touch stick and buttons, plus keyboard for a computer
+FL.input:3, press:28, read:50, clear:66
 
-## js/view.js (707 lines) - Draws a match with Phaser
-lift:3, FL.View:5, constructor:6, size:40, res:44, create:56, tex:72, start:81, kickBg:111, camera:117, V:144, frame:147, addFx:199, events:202, update:277, draw:294, drawFx:565, tri:610, top:616, conv:619, at:666
+## js/view.js (712 lines) - Draws a match with Phaser
+lift:3, FL.View:5, constructor:6, size:40, res:44, create:56, tex:72, start:81, kickBg:111, camera:117, V:144, frame:147, addFx:199, events:202, update:278, draw:299, drawFx:570, tri:615, top:621, conv:624, at:671
 
 ## js/crowd.js (173 lines) - The crowd: home and away fans react on their own, get up for a runner in space, and take photos
 calm:23
@@ -65,8 +65,8 @@ calm:23
 ## js/flames.js (176 lines) - Flame jets behind the dead-ball line, fired when the home side scores
 mk:8, FL.flameSheet:15, box:71, glow:85, at:104
 
-## js/detail.js (603 lines) - The small things around a match: marks on the grass, mud, shadows, rain, celebrations, officials, benches, the big screen and the 
-blob:12, puddle:27, box:41, camera:48, bench:68, FL.wayOf:253
+## js/detail.js (604 lines) - The small things around a match: marks on the grass, mud, shadows, rain, celebrations, officials, benches, the big screen and the 
+blob:12, puddle:27, box:41, camera:48, bench:68, FL.wayOf:254
 
 ## js/front.js (632 lines) - Players seen from the front and the back, for the scenes after a match
 mir:476, f:477, drawV:489, arm:499, leg:505, bl:515, sheet:619, FL.behindSheet:630

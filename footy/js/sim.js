@@ -857,6 +857,7 @@ window.FL = window.FL || {};
     }
     tackle(d, c, kind) {
       // kind: wrap | dive | hit
+      if (c !== this.ball.c) return this.late(d, c);
       d.cd = kind === 'wrap' ? 0.35 : 0.8;
       const T = this.att(d, 'tac') * 0.6 + this.att(d, 'def') * 0.2 + this.att(d, 'str') * 0.2,
         C = this.att(c, 'str') * 0.5 + this.att(c, 'agi') * 0.5;
@@ -903,6 +904,7 @@ window.FL = window.FL || {};
       return g > 0.5 && l > 1.2 && l < R && Math.abs(c.y - d.y) < g * 1.2 + 0.4 && c.vx * this.dir(c.t) > 4;
     }
     tap(d, c, base) {
+      if (c !== this.ball.c) return this.late(d, c);
       d.cd = 2.2;
       const p =
         base + (this.att(d, 'tac') - this.att(c, 'agi')) / 160 - (Math.hypot(c.x - d.x, c.y - d.y) - 1.8) * 0.12 - (c.step > 0 ? 0.25 : 0);
@@ -915,11 +917,33 @@ window.FL = window.FL || {};
       c.slowT = 0.12;
       this.ev('whiff');
     }
+    // the ball was already gone: the pass stands, only these two go down and play goes on. Not a tackle, so nothing is counted
+    late(d, c) {
+      d.cd = 0.8;
+      d.st = 'hold';
+      d.tm = 0.6;
+      c.st = 'down';
+      c.tm = 0.8;
+      c.fend = c.step = 0;
+      c.vx = this.dir(c.t) * 2.4;
+      c.vy = 0;
+      d.tl = c.tl = '';
+      this.ev('late', { p: c, d });
+    }
+    // a pass asked for before the tackle landed still goes out: the button acts on release, the contact may come first
+    release(c) {
+      const o = this.order;
+      if (!o || c.id !== this.ctl || !this.mine(c) || !this.pass(c, o.side, o.long)) return false;
+      this.order = null;
+      this.sent = 1;
+      return true;
+    }
     made(d, c, big, kind) {
       const dr = this.dir(c.t),
         f = this.fx(c.t, c.x),
         b = this.ball;
       if (this.phase !== 'live') return;
+      if (this.release(c)) return this.late(d, c);
       d.s.tk++;
       this.stat[d.t].tackles++;
       d.stam -= 2.5;
@@ -1171,6 +1195,8 @@ window.FL = window.FL || {};
       if (this.over) return;
       this.t += dt;
       if (this.cat && (this.phase !== 'live' || this.ball.mode !== 'air')) this.cat = null;
+      const side = inp.up ? -1 : inp.down ? 1 : inp.ready || 0;
+      this.order = side ? { side, long: inp.up === 2 || inp.down === 2 } : null;
       if (this.human) this.aiming(dt, inp);
       this.goalAim(dt, inp);
       if (this.fgAim && this.fgAim.me && this.fgAim.held < 3) dt *= 0.5;
@@ -1276,7 +1302,7 @@ window.FL = window.FL || {};
           p.vy += ay;
           const D = this.dir(p.t),
             look = this.ball.x - p.x,
-            away = p !== this.ball.c && Math.abs(p.vx) < 11 && (this.phase === 'ptb' || (this.phase === 'live' && p.t !== this.poss));
+            away = p !== this.ball.c && Math.abs(p.vx) < 11 && (this.phase === 'ptb' || this.phase === 'fall' || (this.phase === 'live' && p.t !== this.poss));
           p.back = 0;
           if (away && p.t === this.poss && p.vx * D < -0.8) {
             p.face = D;
@@ -1527,7 +1553,7 @@ window.FL = window.FL || {};
       }
     }
     aiEvade(c) {
-      if (this.mine(c)) return;
+      if (this.mine(c) || c !== this.ball.c) return;
       if (c.cd > 0) return;
       const s = this.human ? this.diff.skill : 1;
       const late = c.t === 1 && this.human && this.fx(1, c.x) > 84 ? this.diff.read * 0.16 : 0;
@@ -1629,9 +1655,11 @@ window.FL = window.FL || {};
         d = this.dir(A);
       if (this.phase === 'ptb' || this.phase === 'stop' || this.phase === 'fall') {
         const bf = this.fx(A, b.x),
-          stop = this.phase === 'stop';
+          stop = this.phase === 'stop',
+          down = this.phase === 'fall' ? b.c : null;
+        if (down) this.support(down, A, d, this.fx(A, down.x)); // the shape stays as it was until the play-the-ball is set
         for (const p of this.team(A)) {
-          if (p.st === 'ptb') continue;
+          if (p.st === 'ptb' || down) continue;
           p.sf = 1.45;
           if (this.fgSet && p === this.fgSet.k && !stop) {
             p.tx = this.fgSet.x;
@@ -1644,7 +1672,8 @@ window.FL = window.FL || {};
             p.ty = b.y;
             p.sf = 1.9;
           } else {
-            const dep = p.i === 0 && Math.abs(p.lane - b.y) < 8 ? 9 : 4.2 + Math.abs(p.lane - b.y) * 0.2;
+            let dep = p.i === 0 && Math.abs(p.lane - b.y) < 8 ? 9 : 4.2 + Math.abs(p.lane - b.y) * 0.2;
+            if (!stop) dep = Math.min(dep, Math.max(2.6, bf - this.fx(A, p.x) + 0.8)); // already behind the ball: he eases into his place, no run back
             p.tx = this.wx(A, Math.max(-6, bf - dep));
             p.ty = p.lane || p.y;
             if (this.phase === 'ptb' && this.timer < 0.42) {
@@ -1855,7 +1884,7 @@ window.FL = window.FL || {};
           p.ty = ty;
           p.sf = (this.tk === 6 ? 0.8 : 1) * Q.line;
         }
-        if (hold) return;
+        if (hold || (!b.c && c !== b.from)) return; // nobody may take the receiver before he has the ball
         if (
           g < 0 &&
           p.cd <= 0 &&

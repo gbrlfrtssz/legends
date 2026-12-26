@@ -189,6 +189,7 @@
       w = m.wet ? 'mudd' : 'scuff',
       near = (x, y) => this.m.team(e.t ?? 0);
     switch (e.e) {
+      case 'late':
       case 'tackle':
         if (Math.random() < 0.28) this.mark(w, e.p.x + m.dir(e.p.t), e.p.y, 0.55);
         this.dirty(e.p, 0.34);

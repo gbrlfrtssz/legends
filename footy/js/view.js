@@ -222,7 +222,7 @@ FL.View = class {
         this.pl[e.p.id].setTexture('c' + e.p.id);
         e.p.mud = e.p.mudL = 0;
       }
-      if (e.e === 'tackle') {
+      if (e.e === 'tackle' || e.e === 'late') {
         dust(5);
         shake(90, 0.004);
       }
@@ -258,6 +258,7 @@ FL.View = class {
       const snd = {
         msg: 0,
         tackle: 'tackle',
+        late: 'tackle',
         half: 0,
         fire: 'fire',
         convres: e.ok ? 'good' : 'bad',
@@ -283,6 +284,10 @@ FL.View = class {
       let n = 0;
       while (this.acc >= 1 / 60 && n++ < 5) {
         m.step(PACE / 60, FL.input.read());
+        if (m.sent) {
+          m.sent = 0;
+          FL.input.passed();
+        }
         this.acc -= 1 / 60;
       }
       if (n >= 5) this.acc = 0;

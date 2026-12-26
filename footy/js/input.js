@@ -38,6 +38,15 @@ FL.input = (() => {
         kick0 = 0;
       }
     };
+  const PASS = { b1: -1, KeyJ: -1, KeyQ: -1, b2: 1, KeyK: 1, KeyE: 1 },
+    // a pass button that is down and not yet released, so the match knows the pass was asked for before a tackle
+    ready = () => PASS[Object.keys(held).find((id) => PASS[id])] || 0,
+    // the match already sent that pass: letting go of the button must not send another
+    passed = () => {
+      for (const id in PASS) holdOff(id, true);
+      delete edge.up;
+      delete edge.down;
+    };
   const read = () => {
     let mx = st.mx,
       my = st.my;
@@ -50,7 +59,7 @@ FL.input = (() => {
       mx /= l;
       my /= l;
     }
-    const o = { mx, my, aim: !!kick0 && performance.now() - kick0 > 140, ...edge };
+    const o = { mx, my, aim: !!kick0 && performance.now() - kick0 > 140, ready: ready(), ...edge };
     for (const k in edge) delete edge[k];
     return o;
   };
@@ -121,5 +130,5 @@ FL.input = (() => {
     if (e.code === 'KeyI') kickUp();
   });
   addEventListener('blur', clear);
-  return { st, press, holdOn, holdOff, kickDown, kickUp, power, read, clear };
+  return { st, press, holdOn, holdOff, kickDown, kickUp, power, read, passed, clear };
 })();
