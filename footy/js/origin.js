@@ -58,6 +58,12 @@ FL.originMode = (() => {
       n = (s.nine || []).map((x) => q.find((p) => p.n === x));
     return n.length === 9 && n.every(Boolean) && new Set(n).size === 9 ? n : best(s.st);
   };
+  // captain and kicker of the side being played, kept by name like the nine
+  const roles = (n) => {
+    const s = S(),
+      by = (x) => men(s.st).find((p) => p.n === x);
+    return { ...FL.roles(n, by(s.c), by(s.k), L.ovr, (p) => p.a[5]), c: by(s.c), k: by(s.k) };
+  };
   const NO = [1, 2, 3, 6, 7, 5, 8, 9, 13],
     cards = (n) => n.map((p, i) => ({ ...L.card(p, NO[i]), num: NO[i] })),
     bench = (st, n) =>
@@ -120,7 +126,11 @@ FL.originMode = (() => {
       t = other(s.st),
       b = best(t),
       one = (st, n) => ({ id: 'origin' + st, name: O[st].name, kit: O[st].kit, nine: cards(n), bench: bench(st, n) });
-    return [one(s.st, a), one(t, b), a, b];
+    const me = one(s.st, a),
+      R = roles(a),
+      of = (p) => p && [...me.nine, ...me.bench].find((d) => d.ref === p.i);
+    me.roles = { cap: of(R.c), kick: of(R.k) };
+    return [me, one(t, b), a, b];
   };
   const play = () => {
     const s = S(),
@@ -146,7 +156,7 @@ FL.originMode = (() => {
     const s = S(),
       [v, h] = GAMES[s.g.length],
       [home, away, a, b] = sides(),
-      r = L.sim({ seed: Date.now() & 0x7fffffff }, a, b, true);
+      r = L.sim({ seed: Date.now() & 0x7fffffff, kk: roles(a).kick.i }, a, b, true);
     if (r.sc[0] === r.sc[1]) r.sc[Math.random() < 0.5 ? 0 : 1]++;
     const x = scene(r.sc[0] > r.sc[1]);
     record(r.sc[0], r.sc[1], [r.who]);
@@ -158,7 +168,7 @@ FL.originMode = (() => {
           venue: v,
           us: { kit: FL.kitRGB(home.kit), men: home.nine },
           them: { kit: FL.kitRGB(away.kit), men: away.nine },
-          captain: home.nine[4],
+          captain: home.nine[a.indexOf(roles(a).cap)],
           home: !h || h === s.st
         },
         () => draw()
@@ -181,13 +191,15 @@ FL.originMode = (() => {
     if (view === 'men') {
       const q = squad(s.st),
         n = mine(),
+        R = roles(n),
+        s1 = n.find((p) => p.n === pick),
         row = (p, slot) =>
           `<button class="pl bx${pick === p.n ? ' on' : ''}" data-oa="man" data-v="${esc(p.n)}"><b>${slot ? NO[n.indexOf(p)] : ''}</b><span>${esc(p.n)}` +
-          `</span><em>${slot || p.p}</em><b>${slot ? L.fit(p, slot) : L.ovr(p)}</b></button>`;
+          `</span><u>${ui.marks(p, R, R.c, R.k)}</u><em${slot && slot !== p.p ? ' class="oop"' : ''}>${slot || p.p}</em><b>${slot ? L.fit(p, slot) : L.ovr(p)}</b></button>`;
       $('#ot').textContent = `${O[s.st].name.toUpperCase()} LINE-UP`;
       $('#os').textContent = `Rating ${rate(n)}`;
       box.innerHTML =
-        `<p class="otip">Tap a starter, then somebody on the bench to swap.</p><div class="ocols"><div>${n
+        `<p class="otip">${s1 ? `<b>${esc(L.last(s1))}</b>: swap him, or make him ${ui.roleBtns('data-oa="role" data-v', s1 === R.cap, s1 === R.kick)}` : 'Tap a starter to swap him or to pick captain and kicker.'}</p><div class="ocols"><div>${n
           .slice(0, 5)
           .map((p, i) => row(p, FL.SLOTS[i]))
           .join('')}` +
@@ -259,6 +271,10 @@ FL.originMode = (() => {
         return draw();
       case 'new':
         D.oser = null;
+        D.write();
+        return draw();
+      case 'role':
+        s[v] = pick;
         D.write();
         return draw();
       case 'auto':

@@ -63,6 +63,9 @@ FL.league = (() => {
   };
   // ---- best nine for the slots, judged by rating in that slot plus form
   L.nine = (S, c, src) => {
+    // men go where they belong first: somebody else takes a place only when he is clearly better there. The nine has no
+    // second row, so those men count as locks here
+    const home = (p, s) => (p.p === FL.SLOTS[s] || (p.p === '2R' && FL.SLOTS[s] === 'LK') ? 0 : 6);
     const l = (src || L.squad(S, c)).slice(),
       out = Array(9).fill(null),
       order = [4, 0, 7, 3, 6, 8, 2, 1, 5];
@@ -71,7 +74,7 @@ FL.league = (() => {
         bv = -1;
       for (const p of l) {
         if (out.includes(p)) continue;
-        const v = L.fit(p, FL.SLOTS[s]) + p.f * 0.4 + (p.boost || 0);
+        const v = L.fit(p, FL.SLOTS[s]) - home(p, s) + p.f * 0.4 + (p.boost || 0);
         if (v > bv) {
           bv = v;
           b = p;
@@ -79,7 +82,7 @@ FL.league = (() => {
       }
       out[s] = b;
     }
-    const val = (p, s) => (p ? L.fit(p, FL.SLOTS[s]) + p.f * 0.4 + (p.boost || 0) : -99);
+    const val = (p, s) => (p ? L.fit(p, FL.SLOTS[s]) - home(p, s) + p.f * 0.4 + (p.boost || 0) : -99);
     for (let go = true, g = 0; go && g < 6; g++) {
       go = false;
       for (let i = 0; i < 9; i++)
@@ -105,6 +108,8 @@ FL.league = (() => {
     S.nine = a.map((p) => p.i);
     return a;
   };
+  // captain and kicker of the user's club: the men he picked, or the best ones while those are out
+  L.roles = (S, n) => FL.roles(n, L.P(S, S.cap), L.P(S, S.kk), L.ovr, (p) => p.a[5]);
   L.rating = (n) => Math.round((n.reduce((s, p, k) => s + L.fit(p, FL.SLOTS[k]), 0) / 9) * 10) / 10;
   // somebody the game made up gets a height that fits his position, from the real averages, and keeps it
   let avg;
@@ -288,7 +293,8 @@ FL.league = (() => {
         (who[p.i] = who[p.i] || { tr: 0, m: 0, tk: 0, lb: 0, er: 0 })[k] += v;
       };
     [A, B].forEach((n, t) => {
-      const kic = Math.max(...n.map((p) => p.a[5])),
+      const kk = n.find((p) => p.i === S.kk),
+        kic = kk ? kk.a[5] : Math.max(...n.map((p) => p.a[5])),
         W = n.map((p) => ({ W: 4, FB: 3.4, C: 3, FE: 1.8, HB: 1.5, '2R': 1.5, HK: 1, LK: 0.9, PR: 0.8 })[p.p] * (L.ovr(p) - 55));
       for (let i = 0; i < tr[t]; i++) {
         sc[t] += 4 + (rnd(S) < 0.52 + (kic - 75) / 90 ? 2 : 0);

@@ -1,5 +1,6 @@
 // Clubs and 2027 line-ups. Edit a name or the number after ":" (overall rating) and the game follows.
 // Ratings are estimates made for this game, not official numbers. Order = jersey 1 to 17.
+// The jersey gives the position; a third value (name:rating:position) is for a bench man whose own position is another one.
 window.FL = window.FL || {};
 FL.POS = ['FB', 'W', 'C', 'C', 'W', 'FE', 'HB', 'PR', 'HK', 'PR', '2R', '2R', 'LK', 'HK', 'PR', '2R', 'PR'];
 FL.POS_NAME = {
@@ -25,7 +26,7 @@ FL.CLUBS = [
     '#FFB81C',
     0,
     'Reece Walsh:94,Deine Mariner:86,Kotoni Staggs:88,Dane Gagai:83,Josiah Karapani:83,Ezra Mam:87,Jonah Pezet:83,Mitch Barnett:87,' +
-      'Billy Walters:81,Xavier Willison:83,Jordan Riki:85,Shawn Blore:82,Patrick Carrigan:92,Ben Hunt:85,Brendan Piakura:82,' +
+      'Billy Walters:81,Xavier Willison:83,Jordan Riki:85,Shawn Blore:82,Patrick Carrigan:92,Ben Hunt:85,Brendan Piakura:82:2R,' +
       'Aublix Tawha:75,Ben Talty:76'
   ],
   [
@@ -38,7 +39,7 @@ FL.CLUBS = [
     '#8CC63F',
     0,
     'Kaeo Weekes:88,Savelio Tamale:84,Matthew Timoko:84,Simi Sasagi:80,Xavier Savage:87,Ethan Strange:88,Ethan Sanders:82,' +
-      'Joseph Tapine:91,Owen Pattie:80,Ata Mariota:80,Hudson Young:89,Noah Martin:79,Matty Nicholson:79,Malachi Smith:72,Zac Hosking:80,' +
+      'Joseph Tapine:91,Owen Pattie:80,Ata Mariota:80,Hudson Young:89,Noah Martin:79,Matty Nicholson:79,Malachi Smith:72,Zac Hosking:80:2R,' +
       'Joe Roddy:74,Lipoi Hopoi:74'
   ],
   [
@@ -78,7 +79,7 @@ FL.CLUBS = [
     0,
     'Hamiso Tabuai-Fidow:92,Tevita Naufahu:77,Herbie Farnworth:93,Jack Bostock:85,Selwyn Cobbo:89,George Williams:84,Isaiya Katoa:89,' +
       'Tom Flegler:84,Jeremy Marshall-King:84,Francis Molo:80,Kulikefu Finefeuiaki:85,Connelly Lemuelu:81,Max Plath:85,Kurt Donoghoe:79,' +
-      "Sebastian Su'a:74,Morgan Knowles:82,Felise Kaufusi:77"
+      "Sebastian Su'a:74,Morgan Knowles:82:LK,Felise Kaufusi:77"
   ],
   [
     'tit',
@@ -91,7 +92,7 @@ FL.CLUBS = [
     0,
     'Keano Kini:90,Max Feagai:76,AJ Brimson:86,Mawene Hiroti:79,Jojo Fifita:83,Jayden Campbell:87,Zane Harrison:78,' +
       "Tino Fa'asuamaleaui:91,Oliver Pascoe:75,Moeaki Fotuaika:85,Beau Fermor:86,Arama Hau:79,Chris Randall:81,Luke Sommerton:74," +
-      'Kurtis Morrin:77,Klese Haas:78,Adam Christensen:72'
+      'Kurtis Morrin:77,Klese Haas:78:PR,Adam Christensen:72:2R'
   ],
   [
     'man',
@@ -104,7 +105,7 @@ FL.CLUBS = [
     1,
     'Tom Trbojevic:91,Lehi Hopoate:83,Tolutau Koula:90,Clayton Faulalo:78,Jason Saab:84,Luke Brooks:84,Joey Walsh:77,Jake Trbojevic:84,' +
       "Brandon Wakeham:76,Taniela Paseka:83,Haumole Olakau'atu:92,Ben Trbojevic:80,Caleb Navale:73,Jake Simpkin:76,Ethan Bullemor:79," +
-      'Kobe Hetherington:79,Kayliss Fatialofa:71'
+      'Kobe Hetherington:79:LK,Kayliss Fatialofa:71'
   ],
   [
     'sto',
@@ -116,7 +117,7 @@ FL.CLUBS = [
     '#4B2A84',
     0,
     "Sua Fa'alogo:89,Xavier Coates:89,Jack Howarth:82,Bronson Xerri:84,Jamayne Isaako:87,Cameron Munster:92,Jahrome Hughes:92," +
-      'Josh King:83,Harry Grant:93,Stefano Utoikamanu:86,Cooper Clarke:77,Eliesa Katoa:89,Trent Loiero:86,Cooper Bai:73,Kelma Tuilagi:78,' +
+      'Josh King:83,Harry Grant:93,Stefano Utoikamanu:86,Cooper Clarke:77,Eliesa Katoa:89,Trent Loiero:86,Cooper Bai:73:LK,Kelma Tuilagi:78:2R,' +
       'Oryn Keeley:75,Ativalu Lisati:74'
   ],
   [
@@ -168,8 +169,8 @@ FL.CLUBS = [
     '#FFD200',
     1,
     'Isaiah Iongi:87,Jordan Samrani:75,Will Penisini:84,Brian Kelly:79,Bailey Simonsson:81,Jarome Luai:89,Mitchell Moses:92,' +
-      "J'maine Hopgood:84,Tallyn Da Silva:81,Junior Paulo:84,Jack Williams:82,Jaydn Su'A:83,Saxon Pryke:73,Kitione Kautoga:79," +
-      'Sam Tuivaiti:75,Luca Moretti:75,Spencer Leniu:83'
+      "J'maine Hopgood:84,Tallyn Da Silva:81,Junior Paulo:84,Jack Williams:82,Jaydn Su'A:83,Saxon Pryke:73,Kitione Kautoga:79:2R," +
+      'Sam Tuivaiti:75,Luca Moretti:75:PR,Spencer Leniu:83'
   ],
   [
     'pan',
@@ -181,7 +182,7 @@ FL.CLUBS = [
     '#1F1F1F',
     0,
     "Dylan Edwards:94,Thomas Jenkins:90,Casey McLean:88,Paul Alamoti:84,Brian To'o:92,Blaize Talagi:88,Nathan Cleary:97,Moses Leota:87," +
-      "Mitch Kenny:84,Lindsay Smith:85,Isaiah Papali'i:84,Liam Martin:87,Isaah Yeo:91,Jack Cogger:77,Luke Garner:80,Luron Patea:75," +
+      "Mitch Kenny:84,Lindsay Smith:85,Isaiah Papali'i:84,Liam Martin:87,Isaah Yeo:91,Jack Cogger:77:HB,Luke Garner:80:2R,Luron Patea:75," +
       'Billy Phillips:75'
   ],
   [
@@ -194,7 +195,7 @@ FL.CLUBS = [
     '#D8232A',
     0,
     'Apa Twidle:75,Harry Newman:82,Sean Russell:81,Gehamat Shibasaki:85,Nick Meaney:82,Jack Cole:77,Toby Sexton:82,Liam Henry:79,' +
-      'Tyran Wishart:84,Corey Horsburgh:87,Scott Sorensen:82,Josh Curran:84,Morgan Smithies:80,Siosifa Talakai:80,Mikolaj Oledzki:80,' +
+      'Tyran Wishart:84,Corey Horsburgh:87,Scott Sorensen:82,Josh Curran:84,Morgan Smithies:80,Siosifa Talakai:80:C,Mikolaj Oledzki:80,' +
       "James McDonnell:77,Iszac Fa'asuamaleaui:77"
   ],
   [
@@ -208,7 +209,7 @@ FL.CLUBS = [
     1,
     'Jye Gray:86,Campbell Graham:86,Latrell Mitchell:91,Jack Wighton:84,Alex Johnston:89,Cody Walker:84,Ashton Ward:75,Payne Haas:95,' +
       'Brandon Smith:84,Tevita Tatola:80,David Fifita:87,Tallis Duncan:82,Cameron Murray:91,Peter Mamouzelos:77,Sean Keppie:77,' +
-      'Lachlan Hubner:76,Euan Aitken:80'
+      'Lachlan Hubner:76,Euan Aitken:80:2R'
   ],
   [
     'dra',
@@ -233,7 +234,7 @@ FL.CLUBS = [
     '#14305E',
     0,
     'James Tedesco:92,Reuben Garrick:86,Billy Smith:81,Robert Toia:89,Cody Ramsey:79,Hugo Savala:84,Sam Walker:90,Lindsay Collins:87,' +
-      'Reece Robson:87,Naufahu Whyte:90,Salesi Foketi:77,Siua Wong:86,Victor Radley:87,Benaiah Ioelu:75,Egan Butcher:81,Nat Butcher:81,' +
+      'Reece Robson:87,Naufahu Whyte:90,Salesi Foketi:77,Siua Wong:86,Victor Radley:87,Benaiah Ioelu:75,Egan Butcher:81:2R,Nat Butcher:81,' +
       'Braden Uele:74'
   ],
   [
@@ -246,8 +247,8 @@ FL.CLUBS = [
     '#F58220',
     1,
     'Jahream Bula:88,Josh Addo-Carr:87,Taylan May:85,Jake Averillo:82,Sunia Turuva:84,Latu Fainu:82,Adam Doueihi:84,Terrell May:91,' +
-      'Apisai Koroisau:89,Alex Twal:81,Samuela Fainu:85,Kai Pearce-Paul:83,Kurt Mann:78,Fonua Pole:81,Sione Fainu:78,Tyson Frizell:79,' +
-      'Jayden Brailey:81'
+      'Apisai Koroisau:89,Alex Twal:81,Samuela Fainu:85,Kai Pearce-Paul:83,Kurt Mann:78,Fonua Pole:81:PR,Sione Fainu:78,Tyson Frizell:79,' +
+      'Jayden Brailey:81:HK'
   ]
 ];
 // short names for the scoreboard

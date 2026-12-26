@@ -13,10 +13,17 @@ FL.ui = (() => {
       FL.sound.play('ui');
     };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const ui = { attacking: true };
   const nine = (id) => {
     const n = S.nines[nk(id)];
     return Array.isArray(n) && n.length === 9 && new Set(n).size === 9 && n.every((i) => i >= 0 && i < 17) ? n : FL.DEFAULT9;
   };
+  // C on mustard for the captain, K on black for the kicker; a faded one is picked but not in the nine
+  ui.badge = (c, k) =>
+    (c ? `<i class="ro c${c > 1 ? ' out' : ''}" title="Captain" role="img" aria-label="Captain">C</i>` : '') +
+    (k ? `<i class="ro k${k > 1 ? ' out' : ''}" title="Kicker" role="img" aria-label="Kicker">K</i>` : '');
+  // for one man: r is what FL.roles() gave, c and k the men picked by hand
+  ui.marks = (p, r, c, k) => ui.badge(r.cap === p ? 1 : c === p ? 2 : 0, r.kick === p ? 1 : k === p ? 2 : 0);
   let view,
     cur = 'menu',
     tab = 'Match',
@@ -28,7 +35,6 @@ FL.ui = (() => {
     W = 844,
     rot = false,
     sc = 1;
-  const ui = { attacking: true };
   // ---- fit the 390-high stage to any screen; a phone held upright gets a turned stage
   const fit = () => {
     const vw = innerWidth,
@@ -117,19 +123,35 @@ FL.ui = (() => {
     teams();
   };
   // ---- lineup
+  const picked = (t) => {
+      const q = (S.roles || {})[nk(t.id)] || {};
+      return { c: t.squad[q.c], k: t.squad[q.k] };
+    },
+    rolesOf = (t, men) => {
+      const q = picked(t);
+      return FL.roles(men, q.c, q.k, (p) => p.ovr, (p) => p.a.kic);
+    };
   const lineup = () => {
     const t = T(S[side]),
       n = nine(t.id),
+      want = picked(t),
+      R = rolesOf(
+        t,
+        n.map((i) => t.squad[i])
+      ),
       row = (i, slot) => {
         const p = t.squad[i],
           o = slot ? FL.ovr(p.a, slot) : p.ovr;
         return (
-          `<button class="pl bx${pickI === i ? ' on' : ''}" data-i="${i}"><b>${p.num}</b><span>${esc(p.name)}</span><em>${slot || p.pos}` +
-          `</em><b>${o}</b></button>`
+          `<button class="pl bx${pickI === i ? ' on' : ''}" data-i="${i}"><b>${p.num}</b><span>${esc(p.name)}</span><u>${ui.marks(p, R, want.c, want.k)}</u>` +
+          `<em${slot && slot !== p.pos ? ` class="oop" title="${FL.POS_NAME[p.pos]} by trade"` : ''}>${slot || p.pos}</em><b>${o}</b></button>`
         );
       };
     $('#lt').textContent = t.name.toUpperCase();
-    $('#lh').innerHTML = `Tap a starter, then a bench player to swap. Team rating <b>${FL.teamStats(t, n).ovr}</b>`;
+    const s = n.includes(pickI) ? t.squad[pickI] : null;
+    $('#lh').innerHTML = s
+      ? `<b>${esc(s.last)}</b>: swap him, or make him ${ui.roleBtns('data-ro', s === R.cap, s === R.kick)}`
+      : `Tap a starter to swap him or to pick captain and kicker. Team rating <b>${FL.teamStats(t, n).ovr}</b>`;
     const bench = t.squad.map((_, i) => i).filter((i) => !n.includes(i));
     $('#cols').innerHTML =
       `<div>${n
@@ -139,6 +161,15 @@ FL.ui = (() => {
         .slice(5)
         .map((i, k) => row(i, FL.SLOTS[k + 5]))
         .join('')}` + `</div><div><div style="font-weight:700;margin:-3px 0 3px">Bench</div>${bench.map((i) => row(i)).join('')}</div>`;
+  };
+  ui.roleBtns = (attr, c, k) =>
+    `<span class="rob"><button class="bx${c ? ' on' : ''}" ${attr}="c" aria-pressed="${c}">${ui.badge(1)}Captain</button>` +
+    `<button class="bx${k ? ' on' : ''}" ${attr}="k" aria-pressed="${k}">${ui.badge(0, 1)}Kicker</button></span>`;
+  const role = (w) => {
+    const id = nk(S[side]);
+    S.roles = { ...S.roles, [id]: { ...(S.roles || {})[id], [w]: pickI } };
+    S.write();
+    lineup();
   };
   const swap = (i) => {
     const id = S[side],
@@ -301,6 +332,7 @@ FL.ui = (() => {
           name: t.name,
           kit: t.kit,
           nine: n.map((i) => t.squad[i]),
+          roles: { cap: picked(t).c, kick: picked(t).k },
           bench: t.squad.filter((_, i) => !n.includes(i)).slice(0, 4)
         };
       };
@@ -346,6 +378,7 @@ FL.ui = (() => {
       wet,
       squads: [h.nine, a.nine],
       bench: [h.bench || [], a.bench || []],
+      roles: [h.roles, a.roles],
       lock: o.lock,
       big: o.big,
       from: o.from,
@@ -647,7 +680,7 @@ FL.ui = (() => {
           s === 'offer' ? `GOAL FROM ${g.dist} M` : s === 'set' ? `${g.pts} PT FROM ${g.dist} M` : `${g.pts} PT`;
       }
       if (s === 'aim') msg('TAP BETWEEN THE POSTS', 3);
-      if (s === 'set') msg('GET READY', 1.6);
+      if (s === 'set') msg(`${g.k.d.num} ${g.k.d.last.toUpperCase()} TO KICK`, 1.6);
     }
     if (s === 'offer' || s === 'set')
       b.querySelector('i').style.width = Math.max(0, Math.min(100, (M.timer / (s === 'set' ? 2.3 : 1.45)) * 100)) + '%';
@@ -714,7 +747,7 @@ FL.ui = (() => {
     }
     const p = M.p[M.ctl];
     if (p) {
-      set(E.nm, 't', `${p.d.num} ${p.d.last.toUpperCase().slice(0, 11)}`);
+      set(E.nm, 't', `${p.d.num} ${p.d.last.toUpperCase().slice(0, 11)}${M.captain(0) === p ? ' (C)' : ''}`);
       set(E.st, 'width', Math.round(p.stam) + '%');
     }
     const f = M.fire[0] > 0;
@@ -811,16 +844,18 @@ FL.ui = (() => {
         sub: `${nm[0]} ${s[0]}, ${nm[1]} ${s[1]}`
       },
       my = men(0),
-      best = M.p.filter((p) => p.t === 0).sort((a, b) => FL.points(b) - FL.points(a))[0];
+      best = M.p.filter((p) => p.t === 0).sort((a, b) => FL.points(b) - FL.points(a))[0],
+      more = (cfg.scene && cfg.scene(s)) || {},
+      front = more.prize || more.type ? M.captain(0) : best; // the captain lifts the trophy; after any other game it is the best man
     try {
       FL.scene.play(
         {
           ...def,
-          ...(cfg.scene ? cfg.scene(s) || {} : {}),
+          ...more,
           venue: M.venue,
           us: { kit: view.kits[0], men: dirt(my, 0) },
           them: { kit: view.kits[1], men: dirt(men(1), 1) },
-          capI: cfg.lock !== undefined ? cfg.lock : best ? best.i : 0,
+          capI: cfg.lock !== undefined ? cfg.lock : front ? front.i : 0,
           home: !M.homeT
         },
         () => m === M && result()
@@ -915,6 +950,9 @@ FL.ui = (() => {
       } else if (d.k) {
         snd();
         cycle(d.k, +d.d);
+      } else if (d.ro) {
+        snd();
+        role(d.ro);
       } else if (d.i) {
         snd();
         swap(+d.i);
@@ -953,6 +991,7 @@ FL.ui = (() => {
     on('#lreset', () => {
       snd();
       delete S.nines[nk(S[side])];
+      if (S.roles) delete S.roles[nk(S[side])];
       S.write();
       pickI = -1;
       lineup();

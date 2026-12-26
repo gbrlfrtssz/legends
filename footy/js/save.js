@@ -23,6 +23,7 @@ FL.save = (() => {
     away: 'bro',
     ly: 2027,
     nines: {},
+    roles: {}, // by club: { c, k } captain and kicker, as places in the squad
     rec: { w: 0, l: 0, d: 0 },
     seenHelp: false
   };
@@ -45,6 +46,7 @@ FL.save = (() => {
   s.reset = () => {
     s.rec = { w: 0, l: 0, d: 0 };
     s.nines = {};
+    s.roles = {};
     s.write();
   };
   return s;

@@ -258,20 +258,24 @@ FL.career = (() => {
       .slice(0, n)
       .map((x) => `<p>${esc(x.t)}</p>`)
       .join('')}</div>`;
+  const marks = (p, R) => ui.marks(p, R, L.P(S, S.cap), L.P(S, S.kk)),
+    myRoles = () => L.roles(S, S.hero ? L.role(S).nine : L.myNine(S));
   const line = () => {
     const n = L.myNine(S),
+      R = myRoles(),
+      s = n.find((p) => p.i === pickN),
       b = L.squad(S, S.me)
         .filter((p) => !n.includes(p))
         .sort((x, y) => L.ovr(y) - L.ovr(x)),
       row = (p, k) =>
-        `<button class="pl bx${pickN === p.i ? ' on' : ''}" data-a="slot" data-v="${p.i}"><b>${k === undefined ? p.p : FL.SLOTS[k]}` +
-        `</b><span>${esc(p.n)}</span>${form(p)}<b>${k === undefined ? L.ovr(p) : L.fit(p, FL.SLOTS[k])}</b></button>`;
+        `<button class="pl bx${pickN === p.i ? ' on' : ''}" data-a="slot" data-v="${p.i}"><b${k !== undefined && p.p !== FL.SLOTS[k] ? ` class="oop" title="${FL.POS_NAME[p.p]} by trade"` : ''}>${k === undefined ? p.p : FL.SLOTS[k]}` +
+        `</b><span>${esc(p.n)}</span><u>${marks(p, R)}</u>${form(p)}<b>${k === undefined ? L.ovr(p) : L.fit(p, FL.SLOTS[k])}</b></button>`;
     return (
       `<div class="ln"><div><div class="lb">Starting nine, rating ${L.rating(n)}</div>${n.map((p, k) => row(p, k)).join('')}` +
-      `</div><div><div class="lb">Bench. Tap two players to swap</div>${b
+      `</div><div><div class="lb">${s ? esc(L.last(s)) : 'Bench. Tap two players to swap'}</div>${b
         .slice(0, 9)
         .map((p) => row(p))
-        .join('')}</div><div class="ax">${btn('auto', 'Pick best')}` +
+        .join('')}</div><div class="ax">${s ? ui.roleBtns('data-a="role" data-v', s === R.cap, s === R.kick) : btn('auto', 'Pick best')}` +
       `</div></div>`
     );
   };
@@ -279,18 +283,19 @@ FL.career = (() => {
     const u = L.capUsed(S, S.me);
     return `<div class="cap"><span>Salary cap ${money(u)} of ${money(L.CAP)}</span><u><i style="width:${Math.min(100, (u / L.CAP) * 100)}%"></i></u></div>`;
   };
-  const rowP = (p, own) =>
-    `<button class="rw bx" data-a="see" data-v="${p.i}"><b>${L.ovr(p)}</b><span>${esc(p.n)}</span><em>${p.p}</em><em>${p.g}</em>${form(p)}` +
+  const rowP = (p, own, R) =>
+    `<button class="rw bx" data-a="see" data-v="${p.i}"><b>${L.ovr(p)}</b><span>${esc(p.n)}${R ? marks(p, R) : ''}</span><em>${p.p}</em><em>${p.g}</em>${form(p)}` +
     `<em>${own ? money(p.s) : p.c < 0 ? 'Free' : L.name(p.c)}</em><em>${own ? (p.y <= 1 ? '<strong>Ends now</strong>' : p.y + ' years') : money(L.value(p))}` +
     `</em></button>`;
   const squad = () => {
     const l = L.squad(S, S.me).sort((a, b) => L.ovr(b) - L.ovr(a)),
+      R = myRoles(),
       pg = pager(l.length, 6);
     return (
       `<div class="tp">${cap()}<span>${l.length} of ${L.MAX}</span>${pg}` +
       `</div><div class="rw hd"><b>OVR</b><span>Player</span><em>Pos</em><em>Age</em><i></i><em>Salary</em><em>Contract</em></div>${l
         .slice(page * 6, page * 6 + 6)
-        .map((p) => rowP(p, 1))
+        .map((p) => rowP(p, 1, R))
         .join('')}`
     );
   };
@@ -339,9 +344,11 @@ FL.career = (() => {
     }
     const own = p.c === S.me,
       tr = p.t ? FL.TRAITS[p.t] : null,
+      R = own ? myRoles() : null,
       head =
-        `<div class="dh">${btn('back', 'Back')}<div class="ov">${L.ovr(p)}</div><div><h2>${esc(p.n)}</h2><span>${FL.POS_NAME[p.p]}, ${p.g}` +
-        `, ${L.name(p.c)}${p.st !== 'x' ? `, ${p.st === 'Q' ? 'QLD' : 'NSW'}` : ''}${tr ? `. ${tr[0]}` : ''}</span></div></div>`;
+        `<div class="dh">${btn('back', 'Back')}<div class="ov">${L.ovr(p)}</div><div><h2>${esc(p.n)}${own ? marks(p, R) : ''}</h2><span>${FL.POS_NAME[p.p]}, ${p.g}` +
+        `, ${L.name(p.c)}${p.st !== 'x' ? `, ${p.st === 'Q' ? 'QLD' : 'NSW'}` : ''}${tr ? `. ${tr[0]}` : ''}</span></div>` +
+        `${own && !S.hero ? ui.roleBtns('data-a="role" data-v', S.cap === p.i || p === R.cap, S.kk === p.i || p === R.kick) : ''}</div>`;
     if (bid) {
       const v = L.value(p),
         bad = L.legal(S, S.me, p, bid.s),
@@ -471,7 +478,12 @@ FL.career = (() => {
     );
   };
   // ---- playing
-  const side = (nine, name, kit, bench) => ({ name, kit, nine: nine.map((p) => L.card(p)), bench: (bench || []).map((p) => L.card(p)) });
+  const side = (nine, name, kit, bench, mine) => {
+    const o = { name, kit, nine: nine.map((p) => L.card(p)), bench: (bench || []).map((p) => L.card(p)) },
+      of = (id) => [...o.nine, ...o.bench].find((d) => d.ref === id);
+    if (mine) o.roles = { cap: of(S.cap), kick: of(S.kk) };
+    return o;
+  };
   const round = (w) => {
     const o = {};
     for (const k in w) o[k] = { ...w[k], m: Math.round(w[k].m) };
@@ -525,7 +537,7 @@ FL.career = (() => {
         venue: ground(g),
         us: { kit: kit(S.me), men: us },
         them: { kit: kit(o), men: men(L.nine(S, o)) },
-        captain: S.hero ? us.find((d) => d.ref === S.hero) : us.slice().sort((a, b) => b.ovr - a.ovr)[0],
+        captain: us.find((d) => d.ref === (S.hero || L.roles(S, mine).cap.i)),
         home: g.h === S.me
       },
       next
@@ -544,7 +556,7 @@ FL.career = (() => {
       from = q.map((x) => Math.floor(x / 2 / 6) * 6);
     }
     ui.start({
-      home: side(A, me().name, me().kit, L.bench(S, S.me, A)),
+      home: side(A, me().name, me().kit, L.bench(S, S.me, A), true),
       away: side(B, L.name(o), FL.teams[o].kit, L.bench(S, o, B)),
       lock: R ? R.k : undefined,
       at: home ? 0 : 1,
@@ -777,6 +789,13 @@ FL.career = (() => {
         else n[y] = pickN;
         S.nine = n;
         pickN = -1;
+        save();
+        return draw();
+      }
+      case 'role': {
+        const id = view ? p.i : pickN;
+        if (S.hero || !L.squad(S, S.me).some((x) => x.i === id)) return;
+        S[v === 'c' ? 'cap' : 'kk'] = id;
         save();
         return draw();
       }

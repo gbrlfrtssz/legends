@@ -82,8 +82,8 @@ FL.teams = FL.CLUBS.map(([id, city, name, jersey, trim, shorts, socks, hoops, sq
   name,
   kit: { j: jersey, t: trim, s: shorts, k: socks, hoops: !!hoops },
   squad: sq.split(',').map((s, i) => {
-    const [n, o] = s.split(':');
-    return FL.makePlayer(n, +o, FL.POS[i], i + 1);
+    const [n, o, pos] = s.split(':');
+    return FL.makePlayer(n, +o, pos || FL.POS[i], i + 1);
   })
 }));
 // The same clubs with the 2028 moves made, for Quick Match
@@ -118,6 +118,12 @@ FL.teams = FL.CLUBS.map(([id, city, name, jersey, trim, shorts, socks, hoops, sq
 // Nine-a-side slots and which jersey normally fills them
 FL.SLOTS = ['FB', 'W', 'C', 'FE', 'HB', 'W', 'PR', 'HK', 'LK'];
 FL.DEFAULT9 = [0, 1, 2, 5, 6, 4, 7, 8, 12];
+// Captain and kicker are jobs, not positions. Whoever was picked keeps the job; while he is not in the nine,
+// the best rated man leads and the best boot kicks. men: the nine, ovr and kic: how to read one of them
+FL.roles = (men, cap, kick, ovr, kic) => {
+  const top = (f) => men.reduce((b, p) => (f(p) > f(b) ? p : b), men[0]);
+  return { cap: men.includes(cap) ? cap : top(ovr), kick: men.includes(kick) ? kick : top(kic) };
+};
 FL.avg = (l, f) => l.reduce((s, p) => s + f(p), 0) / l.length;
 FL.teamStats = (t, nine = FL.DEFAULT9) => {
   const l = nine.map((i) => t.squad[i]),

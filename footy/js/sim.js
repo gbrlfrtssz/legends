@@ -62,11 +62,21 @@ window.FL = window.FL || {};
   const OWN = { two: 0.3, three: 0.3, line: 0.95, slide: 3, up: 5.6 }; // how the team without a level set defends: the person's own men
   const GOALLINE = { hit: 0.04, trick: 0, line: 0.06, read: 0.5, pack: 0.1, slide: 1.2, barge: 0.42, start: 0.38 }; // on their own line men tackle harder, are fooled less and come up faster
   const REACT = 0.9;
-  const FWD = 0.0175,
-    KNO = 0.0165; // a pass goes wrong about three times in a hundred: half forward, half knocked on
+  // a pass is knocked on once in a hundred and thrown forward once in two hundred, over a whole match.
+  // Hands, passing, pressure, long balls and rain move it up and down in proportion.
+  const FWD = 0.005,
+    KNO = 0.01,
+    FWD_K = 1.14,
+    KNO_K = 1.12; // set from simulated matches, so that the averages come out right
+  // how much of a tackle is left when the runner fends or steps: 1 would be a move that does nothing. gap: what ten points between
+  // the runner (strength or agility) and the tackler (mostly tackling) are worth. fast: running flat out makes it harder to change
+  // direction. own, other: evens out what the level already gives the computer (tac in DIFF), for your runners and for theirs. timed: a tackle the person playing times himself, from the front.
+  const EVADE = { fend: 0.84, step: 0.78, gap: 0.09, fast: 0.02, timed: 0.06, min: 0.6, max: 0.96, slow: 0.24, down: 1.25, own: -0.12, other: 0.08 };
   const LANE = [3, 9.8, 16.6, 23.4, 30.2, 37].map((y) => y * K);
-  // slot order: 0 FB 1 W 2 C 3 FE 4 HB 5 W 6 PR 7 HK 8 LK ; lane order top to bottom
-  const LANE_ORDER = [1, 2, 4, 6, 3, 8, 5];
+  // slot order: 0 FB 1 W 2 C 3 FE 4 HB 5 W 6 PR 7 HK 8 LK. Lanes run from the right touchline to the left one, as the team
+  // faces: 2 and 3 on the right with the halfback inside them, the middle men in the middle, the five-eighth and 5 on the left.
+  const LANE_ORDER = [1, 2, 4, 6, 8, 3, 5],
+    LINE = [1, 2, 4, 8, 7, 6, 3, 5]; // in defence the hooker stands in the middle too
 
   class Match {
     constructor({
@@ -81,7 +91,8 @@ window.FL = window.FL || {};
       big = false,
       from,
       autoRun = true,
-      wet = false
+      wet = false,
+      roles = []
     }) {
       this.r = FL.rng(seed);
       this.diff = DIFF[difficulty];
@@ -90,6 +101,7 @@ window.FL = window.FL || {};
       this.passHelp = passHelp;
       this.bench = bench.map((b) => b.slice());
       this.lock = lock;
+      this.roles = [0, 1].map((t) => roles[t] || {}); // { cap, kick }: the men picked for the two jobs, on the field or on the bench
       this.autoRun = autoRun;
       this.wet = wet ? 1 : 0;
       this.big = big;
@@ -174,6 +186,20 @@ window.FL = window.FL || {};
       const tight = this.big || this.golden || (this.half === 2 && this.clock < 30 && Math.abs(this.score[0] - this.score[1]) <= 6),
         tr = p.d.trait;
       return p.d.a[k] * (1 + p.form * 0.006) + (this.fire[p.t] > 0 ? 5 : 0) + (tight ? (tr === 'clutch' ? 4 : tr === 'nervy' ? -3 : 0) : 0);
+    }
+    side(t, y) {
+      return t ? y : WID - y;
+    } // y counted from the right touchline of team t, or back again
+    // who takes the shots at goal: the man picked for it, or the best boot while he cannot
+    kicker(t, not = []) {
+      const l = this.team(t).filter((p) => !not.includes(p)),
+        k = this.roles[t].kick;
+      return l.find((p) => p.d === k) || l.sort((a, b) => b.d.a.kic - a.d.a.kic)[0];
+    }
+    captain(t) {
+      const l = this.p.filter((p) => p.t === t && !p.bin),
+        c = this.roles[t].cap;
+      return l.find((p) => p.d === c) || l.sort((a, b) => b.d.ovr - a.d.ovr)[0];
     }
     near(t, x, y, f = () => true) {
       let b = null,
@@ -267,14 +293,14 @@ window.FL = window.FL || {};
       this.team(t).forEach((p) => {
         const i = p.i;
         p.x = this.wx(t, i === 0 ? 34 : 45 - (i % 2));
-        p.y = i === 0 ? MID : (3 + (i - 1) * 4.85) * K;
+        p.y = i === 0 ? MID : this.side(t, (3 + LINE.indexOf(i) * 4.85) * K);
       });
       const spots = [
         [10, 20],
         [14, 5],
         [22, 11],
-        [20, 17],
         [16, 25],
+        [20, 17],
         [14, 35],
         [28, 14],
         [30, 21],
@@ -283,7 +309,7 @@ window.FL = window.FL || {};
       this.team(o).forEach((p) => {
         const i = p.i;
         p.x = this.wx(o, spots[i][0]);
-        p.y = spots[i][1] * K;
+        p.y = this.side(o, spots[i][1] * K);
       });
       this.p.forEach((p) => {
         if (p.bin) return;
@@ -364,6 +390,9 @@ window.FL = window.FL || {};
                   Math.hypot(b.x - x, b.y - y) -
                   (b.i === 1 || b.i === 5 ? 6 : 0)
               )[0];
+      const kk = this.kicker(t);
+      if (kk === this.dh && kk !== p && this.inRange(t))
+        this.dh = mates.filter((q) => q !== kk).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; // the kicker stands back for the shot
       this.passes = 0;
       this.setLanes(t, [p, this.dh]);
       this.setLanes(1 - t, []);
@@ -381,15 +410,13 @@ window.FL = window.FL || {};
       });
     }
     setLanes(t, skip) {
-      const l = LANE_ORDER.map((i) => this.p[t * 9 + i])
-        .concat(this.p[t * 9 + 7])
-        .filter((p) => !p.bin && !skip.includes(p));
+      const l = (t === this.poss ? LANE_ORDER.concat(7) : LINE).map((i) => this.p[t * 9 + i]).filter((p) => !p.bin && !skip.includes(p));
       const y0 = this.ball.y;
       if (t === this.poss) {
         const free = l.slice(0, 6),
           fb = this.p[t * 9];
         free.forEach((p, k) => {
-          let y = LANE[Math.round((k * 5) / Math.max(1, free.length - 1))];
+          let y = this.side(t, LANE[Math.round((k * 5) / Math.max(1, free.length - 1))]);
           if (Math.abs(y - y0) < 3.6) y += y < y0 || y0 > WID - 6 ? -3 : 3;
           p.lane = cl(y, 2, WID - 2);
         });
@@ -397,7 +424,7 @@ window.FL = window.FL || {};
       } else {
         const s = l.slice().sort((a, b) => Math.hypot(a.x - this.ball.x, a.y - y0) - Math.hypot(b.x - this.ball.x, b.y - y0));
         this.marker = s.find((p) => p.i !== 1 && p.i !== 5) || s[0];
-        l.filter((p) => p !== this.marker).forEach((p, k, a) => (p.lane = lerp(3.2, WID - 3.2, k / (a.length - 1))));
+        l.filter((p) => p !== this.marker).forEach((p, k, a) => (p.lane = this.side(t, lerp(3.2, WID - 3.2, k / (a.length - 1)))));
       }
     }
     turnover(t, x, y, msg) {
@@ -549,7 +576,9 @@ window.FL = window.FL || {};
       const hot = this.team(1 - p.t).some((e) => e.st === 'up' && Math.hypot(e.x - p.x, e.y - p.y) < 2);
       b.fwd =
         this.r() <
-        Math.max(0, FWD + (82 - this.att(p, 'pas')) / 2600 + (hot ? 0.012 : 0) + (b.long ? 0.015 : 0) + this.wet * 0.01) *
+        FWD *
+          FWD_K *
+          Math.max(0.1, 1 + (82 - this.att(p, 'pas')) / 45 + (hot ? 0.7 : 0) + (b.long ? 0.85 : 0) + this.wet * 0.6) *
           (this.passes ? 1 : 0.5);
       b.line = this.fx(p.t, p.x);
       this.passes++;
@@ -670,15 +699,17 @@ window.FL = window.FL || {};
       this.ev('catchtry', { ok: q.ok });
     }
     // ---- field goal from a set position: 1 point, or 2 when the kick is taken from more than 40 m out
+    inRange(t) {
+      const b = this.ball,
+        dist = Math.round(LEN - this.fx(t, b.x) + 9);
+      return dist > 51 || dist < 14 || Math.abs(cl(b.y, 4, WID - 4) - MID) > 16 ? 0 : dist;
+    }
     goalOffer(t) {
       const b = this.ball,
-        k = this.team(t)
-          .filter((q) => q !== this.pt && q !== this.dh)
-          .sort((a, c) => c.d.a.kic - a.d.a.kic)[0];
-      if (!k) return null;
-      const y = cl(b.y, 4, WID - 4),
-        dist = Math.round(LEN - this.fx(t, b.x) + 9);
-      if (dist > 51 || dist < 14 || Math.abs(y - MID) > 16) return null;
+        k = this.kicker(t, [this.pt, this.dh]),
+        y = cl(b.y, 4, WID - 4),
+        dist = this.inRange(t);
+      if (!k || !dist) return null;
       return { k, dist, pts: dist > 40 ? 2 : 1, x: b.x - this.dir(t) * 9, y: cl(y + (y > MID ? -3 : 3), 3, WID - 3) };
     }
     wantGoal(t) {
@@ -812,6 +843,18 @@ window.FL = window.FL || {};
         this.ev('fend', { p });
       }
     }
+    // what a fend or a step leaves of the tackler's chance
+    evade(d, c, kind) {
+      const fend = c.fend > 0 && !(c.step > 0),
+        run = fend ? this.att(c, 'str') : this.att(c, 'agi'),
+        stop = fend
+          ? this.att(d, 'tac') * 0.5 + this.att(d, 'def') * 0.2 + this.att(d, 'str') * 0.3
+          : this.att(d, 'tac') * 0.6 + this.att(d, 'def') * 0.4,
+        fast = cl(Math.hypot(c.vx, c.vy) - 8, 0, 4) * EVADE.fast,
+        timed = this.human && d.id === this.ctl && kind !== 'wrap' && (d.x - c.x) * this.dir(c.t) > 0 ? EVADE.timed : 0,
+        lvl = !this.human ? 0 : c.t === 0 ? EVADE.own : EVADE.other;
+      return cl((fend ? EVADE.fend : EVADE.step) - ((run - stop) / 10) * EVADE.gap + fast + timed + lvl, EVADE.min, EVADE.max);
+    }
     tackle(d, c, kind) {
       // kind: wrap | dive | hit
       d.cd = kind === 'wrap' ? 0.35 : 0.8;
@@ -828,10 +871,10 @@ window.FL = window.FL || {};
       if (this.human && d.t === 1) p += this.diff.tac;
       if (c.beat) p += 0.08 * c.beat;
       p += (60 - c.stam) / 400;
-      const tired = 1 + 0.8 * Math.max(0, (c.tricks || 1) - 1) + GOALLINE.trick * z;
-      if (c.fend > 0) p *= Math.min(0.95, (0.56 - (this.att(c, 'str') - 80) / 160) * tired);
-      if (c.step > 0) p *= Math.min(0.95, (0.42 - (this.att(c, 'agi') - 80) / 220) * tired);
-      if (help === 1) p = Math.max(p + 0.3, 0.92 - (c.fend > 0 || c.step > 0 ? 0.14 : 0));
+      const tired = 1 + 0.25 * Math.max(0, (c.tricks || 1) - 1) + GOALLINE.trick * z;
+      const trick = c.fend > 0 || c.step > 0;
+      if (trick) p *= Math.min(0.98, this.evade(d, c, kind) * tired);
+      if (help === 1) p = Math.max(p + 0.3, 0.92 - (trick ? 0.08 : 0));
       else if (help > 1) p = 0.97; // one on one is a contest; two or three men nearly always bring him down
       const over =
         this.fx(c.t, c.x) > 96.8 &&
@@ -842,12 +885,12 @@ window.FL = window.FL || {};
             Math.min(2, help) * 0.06; // a strong runner a step away can still crash over
       if (!over && this.r() < cl(p, 0.06, 0.97)) return this.made(d, c, kind === 'hit', kind);
       d.st = 'miss';
-      d.tm = kind === 'wrap' ? 1.3 : 1.5;
+      d.tm = trick ? EVADE.down : kind === 'wrap' ? 1.3 : 1.5;
       d.vx = c.vx * 0.25;
       d.vy = (d.y - c.y) * 2;
       d.kn = c.fend > 0 ? 1 : 0;
       c.beat++;
-      c.slowT = c.fend > 0 || c.step > 0 ? 0.05 : 0.15;
+      c.slowT = trick ? EVADE.slow : 0.15; // he is past his man, but the contact costs him a moment
       this.form(c, 1);
       this.form(d, -1);
       this.boost(c.t, 9);
@@ -1050,9 +1093,7 @@ window.FL = window.FL || {};
       });
     }
     conversion(t, y) {
-      const k = this.team(t)
-          .slice()
-          .sort((a, b) => b.d.a.kic - a.d.a.kic)[0],
+      const k = this.kicker(t),
         off = Math.abs(y - MID) / MID,
         kic = this.att(k, 'kic');
       this.cv = {
@@ -1329,7 +1370,7 @@ window.FL = window.FL || {};
           const near = this.team(1 - q.t).some((d) => d.st === 'up' && Math.hypot(d.x - q.x, d.y - q.y) < 2);
           if (
             !b.safe &&
-            this.r() < Math.max(0, KNO + (82 - this.att(q, 'han')) / 2600 + (near ? 0.014 : 0) + (b.long ? 0.012 : 0) + this.wet * 0.01)
+            this.r() < KNO * KNO_K * Math.max(0.1, 1 + (82 - this.att(q, 'han')) / 43 + (near ? 0.85 : 0) + (b.long ? 0.7 : 0) + this.wet * 0.6)
           ) {
             this.error(q);
             this.ev('drop', { p: q });
@@ -1892,7 +1933,7 @@ window.FL = window.FL || {};
       const late =
         this.golden ||
         (this.half === 2 && this.clock < 25 && Math.abs(this.score[0] - this.score[1]) <= 1 && this.score[A] >= this.score[1 - A] - 0);
-      if (late && this.tk >= 4 && f > 66 && this.fieldGoalOK(p) && this.att(p, 'kic') > 72 && held > 0.25) return this.fieldGoal(p);
+      if (late && this.tk >= 4 && f > 66 && p === this.kicker(A) && this.fieldGoalOK(p) && this.att(p, 'kic') > 72 && held > 0.25) return this.fieldGoal(p);
       if (lastT && held > 0.22 && (front < 8 || held > 0.6) && f < 97) {
         p.kt0 = this.t;
         if (f > 78 && this.r() < 0.35) return this.kick(p, 0.12 + this.r() * 0.12, (this.r() - 0.5) * 1.2, 'grub');
