@@ -1,6 +1,6 @@
 // The crowd: home and away fans react on their own, get up for a runner in space, and take photos.
 (() => {
-const P = FL.View.prototype, LOST = /KNOCK ON|BALL LOST|INTO TOUCH|ON THE FULL|DROP-OUT|MISSED|40\/20/;
+const P = FL.View.prototype, LOST = /KNOCK ON|FORWARD PASS|BALL LOST|INTO TOUCH|ON THE FULL|DROP-OUT|MISSED|40\/20/;
 // m.homeT is the team playing at home (0 or 1). About one seat in four belongs to an away fan.
 // People need a moment to see what happened: every reaction has a delay, grows, stays a while and then dies down.
 // up(team that is happy, how much, sound of the home fans if it is their team, or if it is not, delay, seconds it lasts)

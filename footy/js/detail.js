@@ -44,7 +44,7 @@ P.detailEvent = function (e) {
     case 'try': { this.lastGoal = 'TRY!'; this.mark('slide', e.p.x - m.dir(e.t), e.p.y, .85); this.dirty(e.p, .9); this.tryT = this.clk; this.scrFx = 5; this.sig('award', 3); this.cele = null; break; }
     case 'drop': this.mood1(e.p, 'head', 1.6); break; case 'foul': this.sig(e.off ? 'win' : 'signal', 2.2); if (e.off) this.mood1(e.p, 'head', 1.2); break; case 'fg': this.lastGoal = 'GOAL'; this.scrFx = 2.5; this.sig('win', 2); break;
     case 'convres': if (!e.ok) for (const p of m.team(e.t)) if (p.i % 3 === 0) this.mood1(p, 'head', 1.4); break;
-    case 'msg': if (/TOUCH|FULL|40\/20/.test(e.text)) { const o = this.offs[m.ball.y < 23 ? 1 : 2]; o.flag = 1.6; } else if (/KNOCK|LOST|HANDOVER/.test(e.text)) this.sig('fend', 1.2); break;
+    case 'msg': if (/TOUCH|FULL|40\/20/.test(e.text)) { const o = this.offs[m.ball.y < 23 ? 1 : 2]; o.flag = 1.6; } else if (/KNOCK|FORWARD|LOST|HANDOVER/.test(e.text)) this.sig('fend', 1.2); break;
     case 'conv': if (this.opt.replay === 'On' && !m.over) this.startRep(); break;
   }
 };
