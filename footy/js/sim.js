@@ -79,6 +79,9 @@ window.FL = window.FL || {};
   // breath: seconds a man of 97 kg runs flat out before he slows (free), how much each 10 kg takes away from that (kg), how fast the
   // speed goes after it (fade, a share per second, more for the heavy) and the most he can lose (most). burn: stamina that costs.
   // rest: how fast he gets it back. A prop goes hard for a moment and then dies in open space; a light man keeps going.
+  // the last man (the fullback after a line break): deep he holds in open play, metres; what he finds in the chase;
+  // what a tackle of his gains one on one and the least chance it has
+  const LAST = { hold: 25, speed: 1.08, tackle: 0.12, floor: 0.72 };
   const GAS = { free: 2.9, kg: 0.95, fade: 0.032, most: 0.17, burn: 3, rest: 1.6 };
   // one on one nothing is certain: the surest tackle still fails now and then, the worst one sometimes works.
   // after: a man who missed runs at this share of the runner's speed until that run is over
@@ -910,11 +913,13 @@ window.FL = window.FL || {};
       p *= 0.82 + (0.18 * d.stam) / 100;
       if (this.human && d.t === 1) p += this.diff.tac;
       if (c.beat) p += 0.08 * c.beat;
+      if (d.last) p += LAST.tackle;
       p += (60 - c.stam) / 400;
       const tired = 1 + 0.25 * Math.max(0, (c.tricks || 1) - 1) + GOALLINE.trick * z;
       const trick = c.fend > 0 || c.step > 0;
       if (trick) p *= Math.min(0.98, this.evade(d, c, kind) * tired);
       if (!help) p = cl(p, SOLO.min, SOLO.max);
+      if (!help && d.last) p = Math.max(p, LAST.floor);
       if (help === 1) p = Math.max(p + 0.3, 0.92 - (trick ? 0.08 : 0));
       else if (help > 1) p = 0.97; // one on one is a contest; two or three men nearly always bring him down
       const over =
@@ -1900,16 +1905,29 @@ window.FL = window.FL || {};
           .filter((q) => q !== c && q.st === 'up' && q.i !== 0)
           .sort((p, q) => p.y - q.y),
         mark = new Map(rest.map((p, k) => [p, wide[Math.min(wide.length - 1, Math.floor(((k + 0.5) / rest.length) * wide.length))]])); // the others each take a supporter, standing on his inside
+      // a break: no team mate of the fullback is left between the runner and the line
+      const man = b.mode === 'pass' && b.pt > 0.15 && b.to ? b.to : c;
+      const mf = this.fx(A, man.x),
+        broken = !this.team(D).some((q) => {
+          const g = this.fx(A, q.x) - mf;
+          return q.i !== 0 && q.st === 'up' && g > 0.5 && Math.abs(q.y - man.y) < 3 + g * 0.5;
+        });
       chase.forEach((p, k) => {
+        const last = p.i === 0 && broken && !late && this.fx(A, p.x) > mf && !(this.human && p.t === 0 && p.id === this.ctl);
+        p.last = last;
+        if (last) {
+          this.cutOff(p, man, A, d);
+        }
         const g = this.fx(A, p.x) - cf,
           dist = Math.hypot(p.x - c.x, p.y - c.y);
-        p.sf = 1;
-        if (late || (hold && p === this.marker && this.liveT < 0.75)) {
+        if (!last) p.sf = 1;
+        if (last) {
+          // target already set: straight to the meeting point
+        } else if (late || (hold && p === this.marker && this.liveT < 0.75)) {
           p.tx = p.x;
           p.ty = p.y;
           return;
-        }
-        if (
+        } else if (
           k < 1 ||
           g < 0 ||
           dist < 3.2 ||
@@ -1922,8 +1940,8 @@ window.FL = window.FL || {};
           p.ty = c.y + c.vy * l;
           p.sf = (g < 0 ? 0.97 : 0.98) + GOALLINE.line * z;
         } else if (p.i === 0) {
-          p.tx = this.wx(A, Math.min(cf + (cf > 80 ? 7 : 15), 101));
-          p.ty = lerp(p.y, c.y, 0.85);
+          p.tx = this.wx(A, Math.min(cf + (cf > 80 ? 7 : LAST.hold), 101));
+          p.ty = cl(c.y + c.vy * 0.6, 2, WID - 2); // shades to where the runner is heading
           p.sf = 0.9;
         } else {
           const m = mark.get(p),
@@ -1958,6 +1976,35 @@ window.FL = window.FL || {};
           this.tackle(p, c, this.r() < 0.4 ? 'hit' : 'dive');
         }
       });
+    }
+    // the last man goes for the first spot on the runner's path that he can reach no later than the runner does
+    cutOff(p, c, A, d) {
+      const v = this.speed(p),
+        dist = Math.hypot(c.x - p.x, c.y - p.y);
+      let x = c.x,
+        y = c.y;
+      if (dist < 7) {
+        // up close: where the runner will be in a moment
+        const t = Math.min(0.25, dist / (v + 6));
+        x += c.vx * t;
+        y += c.vy * t;
+      } else {
+        const run = d * Math.max(d * c.vx, this.speed(c) * 0.95),
+          side = c.vy * 0.9;
+        for (let t = 0.1; t <= 5; t += 0.1) {
+          x = c.x + run * t;
+          y = cl(c.y + side * t, 0.8, WID - 0.8);
+          if (Math.hypot(x - p.x, y - p.y) <= v * t + 1.2 || this.fx(A, x) >= LEN - 0.5) break;
+        }
+      }
+      p.sf = LAST.speed;
+      x = this.wx(A, Math.min(this.fx(A, x), LEN - 0.5));
+      // he aims a little past the spot, so that he arrives at full speed
+      const dx = x - p.x,
+        dy = y - p.y,
+        more = Math.max(Math.hypot(dx, dy), 3) / (Math.hypot(dx, dy) || 1);
+      p.tx = p.x + dx * more;
+      p.ty = p.y + dy * more;
     }
     carrier(p, dt) {
       const A = p.t,
