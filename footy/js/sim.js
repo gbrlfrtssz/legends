@@ -19,7 +19,7 @@ window.FL = window.FL || {};
       skill: 0.95,
       mate: 1.03,
       line: 0.78,
-      slide: 7,
+      slide: 4.5,
       up: 6.5,
       two: 0.4,
       three: 0.4,
@@ -34,7 +34,7 @@ window.FL = window.FL || {};
       skill: 1.65,
       mate: 0.99,
       line: 0.92,
-      slide: 7,
+      slide: 3.6,
       up: 6,
       two: 0.15,
       three: 0.2,
@@ -49,7 +49,7 @@ window.FL = window.FL || {};
       skill: 1.85,
       mate: 0.97,
       line: 0.97,
-      slide: 6,
+      slide: 3.4,
       up: 5.6,
       two: 0.1,
       three: 0.18,
@@ -84,6 +84,9 @@ window.FL = window.FL || {};
   // rest: how fast he gets it back. A prop goes hard for a moment and then dies in open space; a light man keeps going.
   // the last man (the fullback after a line break): deep he holds in open play, metres; what he finds in the chase;
   // what a tackle of his gains one on one and the least chance it has
+  // cut-off for the rest of the defence. near: closer than this a man goes straight at the runner. wide: how far from the middle of
+  // the field counts as an edge. reach, deep: how near, across and in front, a man of the line has to be to leave his mark for the runner
+  const CUT = { near: 7, speed: 0.99, wide: 9, reach: 16, deep: 14 };
   const LAST = { hold: 25, speed: 1.08, tackle: 0.12, floor: 0.72 };
   const GAS = { free: 2.9, kg: 0.95, fade: 0.032, most: 0.17, burn: 3, rest: 1.6 };
   // one on one nothing is certain: the surest tackle still fails now and then, the worst one sometimes works.
@@ -1938,14 +1941,21 @@ window.FL = window.FL || {};
           (k < 3 && kept > Q.two + Q.three) ||
           (k < 4 && kept > Q.two + Q.three * 2)
         ) {
-          const l = cl(dist / 13, 0, 0.9);
-          p.tx = c.x + c.vx * l + (g > 0 ? 0 : d * 0.6);
-          p.ty = c.y + c.vy * l;
-          p.sf = (g < 0 ? 0.97 : 0.98) + GOALLINE.line * z;
+          if (g > 0 && dist >= CUT.near && b.c === man) this.cutOff(p, man, A, d, CUT.speed);
+          else {
+            const l = cl(dist / 13, 0, 0.9);
+            p.tx = c.x + c.vx * l + (g > 0 ? 0 : d * 0.6);
+            p.ty = c.y + c.vy * l;
+            p.sf = (g < 0 ? 0.97 : 0.98) + GOALLINE.line * z;
+          }
         } else if (p.i === 0) {
           p.tx = this.wx(A, Math.min(cf + (cf > 80 ? 7 : LAST.hold), 101));
           p.ty = cl(c.y + c.vy * 0.6, 2, WID - 2); // shades to where the runner is heading
           p.sf = 0.9;
+        } else if (
+          g > 0 && g < CUT.deep && b.c === man && c !== this.dh && Math.abs(c.y - MID) > CUT.wide && Math.abs(c.y - p.y) < CUT.reach
+        ) {
+          this.cutOff(p, man, A, d, CUT.speed);
         } else {
           const m = mark.get(p),
             ty = m ? m.y + Math.sign(c.y - m.y) * Q.slide : lerp(p.lane, c.y, 0.3);
@@ -1981,7 +1991,7 @@ window.FL = window.FL || {};
       });
     }
     // the last man goes for the first spot on the runner's path that he can reach no later than the runner does
-    cutOff(p, c, A, d) {
+    cutOff(p, c, A, d, sf = LAST.speed) {
       const v = this.speed(p),
         dist = Math.hypot(c.x - p.x, c.y - p.y);
       let x = c.x,
@@ -2000,7 +2010,7 @@ window.FL = window.FL || {};
           if (Math.hypot(x - p.x, y - p.y) <= v * t + 1.2 || this.fx(A, x) >= LEN - 0.5) break;
         }
       }
-      p.sf = LAST.speed;
+      p.sf = sf;
       x = this.wx(A, Math.min(this.fx(A, x), LEN - 0.5));
       // he aims a little past the spot, so that he arrives at full speed
       const dx = x - p.x,
