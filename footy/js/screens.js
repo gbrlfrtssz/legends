@@ -74,7 +74,7 @@ document.body.insertAdjacentHTML(
 </g></g>
 </svg>
 <div style="position:absolute;left:28px;top:20px"><h1 style="font-size:41px;line-height:.9;` +
-    `letter-spacing:-.5px">FOOTY<br>LEGENDS</h1><div style="font-size:19px;font-weight:700;margin-top:5px">Rugby league arcade · v1.3</div>
+    `letter-spacing:-.5px">FOOTY<br>LEGENDS</h1><div style="font-size:19px;font-weight:700;margin-top:5px">Rugby league arcade · v1.4</div>
 <nav aria-label="Main menu"><button class="item sel" data-go="teams"><i>01</i>QUICK MATCH</button>` +
     `<button class="item" data-career="team"><i>02</i>TEAM CAREER</button><button class="item" data-career="player"><i>03</i>PLAYER ` +
     `CAREER</button><button class="item" data-origin="1"><i>04</i>STATE OF ORIGIN</button><button class="item" ` +

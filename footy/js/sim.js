@@ -61,7 +61,10 @@ window.FL = window.FL || {};
   };
   const OWN = { two: 0.3, three: 0.3, line: 0.95, slide: 3, up: 5.6 }; // how the team without a level set defends: the person's own men
   const GOALLINE = { hit: 0.04, trick: 0, line: 0.06, read: 0.5, pack: 0.1, slide: 1.2, barge: 0.42, start: 0.38 }; // on their own line men tackle harder, are fooled less and come up faster
-  const REACT = 0.9;
+  // how soon a defence reads a pass (share of its flight): the same rule for both teams
+  const REACT = { Easy: 0.62, Normal: 0.5, Hard: 0.4 };
+  // flight of a pass: base seconds, then metres a second (long: the long ball)
+  const PASS = { base: 0.12, speed: 28, long: 31 };
   // a pass is knocked on once in a hundred and thrown forward once in two hundred, over a whole match.
   // Hands, passing, pressure, long balls and rain move it up and down in proportion.
   const FWD = 0.005,
@@ -611,7 +614,7 @@ window.FL = window.FL || {};
       b.sx = p.x;
       b.sy = p.y;
       b.pt = 0;
-      b.pd = 0.1 + d / (long ? 34 : 31);
+      b.pd = PASS.base + d / (long ? PASS.long : PASS.speed);
       b.long = long && d > 13;
       b.tried = {};
       const hot = this.team(1 - p.t).some((e) => e.st === 'up' && Math.hypot(e.x - p.x, e.y - p.y) < 2);
@@ -1863,7 +1866,7 @@ window.FL = window.FL || {};
           b.from.st === 'up' &&
           b.pt <
             b.pd *
-              (this.human && D === 0 ? this.diff.own : REACT) *
+              (this.human ? REACT[this.level] : REACT.Normal) *
               (1 - (this.human && D === 0 ? 0.85 : GOALLINE.read) * this.close(A, b.from ? b.from.x : c.x))
           ? b.from
           : c,
@@ -2064,11 +2067,18 @@ window.FL = window.FL || {};
         if (f > 56) return this.kick(p, 0.5, (this.r() - 0.5) * 0.9, 'bomb', cl(92 + this.r() * 7 - f, 8, 38));
         return this.kick(p, 0.8 + this.r() * 0.2, p.y > MID ? -0.3 : 0.3);
       }
+      if (!isDH && smart && this.passes < 2 && held > 0.2 && held < 0.7 && front > 2.5) {
+        const side = [-1, 1].find((s) => {
+          const out = (q) => (q.y - p.y) * s > 1;
+          return this.team(A).filter((q) => q !== p && q.st === 'up' && out(q)).length > foes.filter(out).length;
+        });
+        if (side && this.r() < dt * 5 * brain && this.pass(p, side)) return;
+      }
       if (
         !isDH &&
         front < (smart ? 4.6 + brain * 1.2 : 5.2) &&
         front > 1.5 &&
-        this.passes < 5 &&
+        this.passes < 3 &&
         this.r() < dt * (3.2 + this.att(p, 'pas') / 45) * (this.human && A === 1 ? this.diff.read : 1)
       ) {
         const opt = [-1, 1]
