@@ -777,6 +777,9 @@ FL.ui = (() => {
       quick = !cfg.onEnd;
     if (quick) {
       S.rec[r]++;
+      const ov = (q) => Math.round((q.nine.reduce((s, d) => s + d.ovr, 0) / q.nine.length) * 10) / 10;
+      // the last 60 results with both ratings, to check the level against real matches
+      S.log = [...(S.log || []), { v: '1.1', l: m.level, h: parseInt(S.opt.half), o: [ov(cfg.home), ov(cfg.away)], s: [a, b] }].slice(-60);
       S.write();
     }
     const h = cfg.home,
@@ -1071,5 +1074,7 @@ FL.ui = (() => {
     pad('#fgx', () => I.press('cancel'));
     pad('#cvt', () => I.press('tap'));
   };
+  // the version, small, in the corner of the menu
+  $('#menu').insertAdjacentHTML('beforeend', '<small id="ver">v1.1</small>');
   return ui;
 })();

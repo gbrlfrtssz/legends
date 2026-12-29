@@ -14,6 +14,13 @@
       Hard: { skill: -0.02, spd: 1.01, mate: 1, win: 0.94, read: 1.15, two: 0.9, err: 0.93, help: 0.93 }
     },
     EVEN = { skill: 0, spd: 1, mate: 1, win: 1, read: 0, two: 1, err: 1, help: 1 };
+  // how hard the rival is to beat, in rating points for skill only: base for two equal sides, then a share of every point your side
+  // is rated above it (over) or below it (under). Not when you play one man of the team. Ratings on screen stay the same
+  const TOUGH = {
+    Easy: { base: 4.5, over: .8, under: .55 },
+    Normal: { base: 8.2, over: .8, under: .55 },
+    Hard: { base: 8.8, over: .8, under: .55 }
+  };
   SL.LV = LV;
   SL.Match = class {
     // teams: [{name, six:[7 players: S H M O H M L], str}], toPts, best, level, lock (index 0-6 of the only player you control), from {sets, pts}, auto (help with running)
@@ -29,6 +36,12 @@
       this.lock = o.lock;
       this.human = !o.sim;
       this.lv = this.human ? (LV[o.level] ?? LV.Normal) : EVEN;
+      {
+        const T = TOUGH[o.level] || TOUGH.Normal,
+          ov = (t) => t.six.reduce((s, d, i) => s + SL.ovr(d.a, SL.SLOTS[i]), 0) / t.six.length,
+          gap = ov(o.teams[0]) - ov(o.teams[1]);
+        this.tough = this.human && this.lock === undefined ? cl(T.base + gap * (gap > 0 ? T.over : T.under), -8, 16) * 0.0145 : 0;
+      }
       this.sets = o.from ? [...o.from.sets] : [0, 0];
       this.pts = o.from ? [...o.from.pts] : [0, 0];
       this.done = [];
@@ -94,7 +107,7 @@
     }
     sk(p, a) {
       const f = this.fire[p.t] > 0 ? 0.07 : 0,
-        h = p.t === 1 ? this.lv.skill : 0;
+        h = p.t === 1 ? this.lv.skill + (a === 'spd' ? 0 : this.tough) : 0;
       return nm(p.d.a[a]) + f + h - (100 - p.stam) * 0.0012;
     }
     st(d, t) {

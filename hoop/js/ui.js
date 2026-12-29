@@ -594,6 +594,9 @@
       best = m.mvp();
     if (quick) {
       S.rec[win ? 'w' : 'l']++;
+      const ov = (q) => Math.round((q.five.reduce((s, d) => s + d.ovr, 0) / q.five.length) * 10) / 10;
+      // the last 60 results with both ratings, to check the level against real matches
+      S.log = [...(S.log || []), { v: '1.1', l: m.level, h: m.mins, o: [ov(cfg.home), ov(cfg.away)], s: [a, b] }].slice(-60);
       write();
     }
     $('#eh').textContent = (cfg.head && cfg.head(win)) || (win ? 'YOU WIN!' : 'YOU LOSE');
@@ -1036,4 +1039,6 @@
       }
     );
   };
+  // the version, small, in the corner of the menu
+  $('#menu').insertAdjacentHTML('beforeend', '<small id="ver">v1.1</small>');
 })();

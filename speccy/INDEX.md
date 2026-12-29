@@ -12,7 +12,7 @@ Files in `shared/` are copies: edit the root `shared/` of the legends repo and r
 
 ## shared/base.css (61 lines) - The visual base of all six Legends games: page, buttons, cards, switches, pause and help windows
 
-## css/style.css (497 lines)
+## css/style.css (498 lines)
 
 ## shared/pads.css (29 lines) - Touch buttons, the part that is the same in all six games
 
@@ -41,8 +41,8 @@ FL.save:3
 ## js/league.js (1117 lines) - The league behind both careers: contracts, transfers, calendar, ladder, finals, Origin and ageing
 FL.league:4, rnd:24, pick:30, last:55, val:81, news:126, zero:189, gen:194, season:221, pois:254, zs:266, st:276, credit:312, table:325, setFinals:363, step:419, vote:447, finalsNext:466, W:467, group:544, id:550, confirmed:562, chiefs:590, add:593, chiefsCap:635, rep:677, move:703, freeNum:712, best:750, need:757, replace:764, quiet:781, market:803, fill:896
 
-## js/sim.js (2035 lines) - Match engine: Australian rules, movement and AI
-cl:13, half:44, inY:45, out:49, Match:51, dir:142, fx:145, wx:148, team:151, ev:154, tally:157, tight:160, att:163, near:171, room:184, goalDist:189, angle:192, form:195, boost:200, wait:209, speed:214, take:224, mine:227, give:230, pick:259, dead:268, centre:278, ballUp:314, ruck:327, ruckStep:360, hold:437, free:450, kickIn:478, ended:498, mates:529, longMate:548, disposal:565, pass:570, range:594, target:598, flight:629, arc:632, kickTo:637, passKick:681, landing:692, contest:700, tryCatch:734, drop:744, mark:800, afterMark:840, spill:847, canShoot:873, chance:877, goalAim:886, snap:914, aiSnap:927, setShot:934, drift:975, convStep:978, goal:1029, behind:1051, special:1062, tackle:1078, made:1107, wrapStep:1159, foulRisk:1215, sub:1218, report:1234, step:1241, bell:1292, markStep:1308, playOn:1332, move:1344, ballStep:1422, contact:1586, evade:1598, aiming:1605, user:1630, think:1716, around:1873, shape:1895, carrier:1935, best:2023, zero:2027, FL.points:2029, FL.zero:2030, FL.gbp:2031, FL.Match:2032, FL.FIELD:2033
+## js/sim.js (2049 lines) - Match engine: Australian rules, movement and AI
+cl:13, half:52, inY:53, out:57, Match:59, dir:156, fx:159, wx:162, team:165, ev:168, tally:171, tight:174, att:177, near:185, room:198, goalDist:203, angle:206, form:209, boost:214, wait:223, speed:228, take:238, mine:241, give:244, pick:273, dead:282, centre:292, ballUp:328, ruck:341, ruckStep:374, hold:451, free:464, kickIn:492, ended:512, mates:543, longMate:562, disposal:579, pass:584, range:608, target:612, flight:643, arc:646, kickTo:651, passKick:695, landing:706, contest:714, tryCatch:748, drop:758, mark:814, afterMark:854, spill:861, canShoot:887, chance:891, goalAim:900, snap:928, aiSnap:941, setShot:948, drift:989, convStep:992, goal:1043, behind:1065, special:1076, tackle:1092, made:1121, wrapStep:1173, foulRisk:1229, sub:1232, report:1248, step:1255, bell:1306, markStep:1322, playOn:1346, move:1358, ballStep:1436, contact:1600, evade:1612, aiming:1619, user:1644, think:1730, around:1887, shape:1909, carrier:1949, best:2037, zero:2041, FL.points:2043, FL.zero:2044, FL.gbp:2045, FL.Match:2046, FL.FIELD:2047
 
 ## js/sprites.js (1472 lines) - Pixel art, all drawn in code: players, ball, crowd, grounds
 hex:7, dk:9, Px:13, constructor:14, set:19, rect:24, disc:27, line:32, outline:39, stain:60, blit:68, mix:979, dip:995, tall:1020, FL.SHEET:1024, drawPlayer:1025, arm:1034, leg:1041, bl:1051, FL.kitRGB:1183, canvas:1184, FL.playerSheet:1190, FL.sheetJob:1202, FL.poseTex:1221, FL.px:1230, FL.ballTex:1231, FL.CAM:1246, crowd:1250, boards:1273, FL.ground:1291, ring:1314, quad:1351, FL.postTex:1418, FL.kickView:1434, FL.kickPost:1457
@@ -74,8 +74,8 @@ mir:476, f:477, drawV:489, arm:499, leg:506, bl:516, sheet:646, FL.behindSheet:6
 ## js/scene.js (443 lines) - Little pixel-art scenes after a match: win, loss, draw, a title and a lost final
 make:13, cup:22, b:23, shield:47, row:48, play:59, load:92, put:95, cols:108, shots:111, burst:125, ground:153, beams:167, hop:183, frame:185, live:342, finish:404, tick:420, stop:433, FL.scene:441
 
-## js/ui.js (1076 lines) - Screens, HUD and flow
-FL.ui:3, $:4, esc:15, nine:16, fit:33, show:50, toast:57, jersey:67, arrow:95, teams:98, cycle:126, lineup:137, swap:160, apply:207, inGame:216, change:224, opts:239, kick:308, startMatch:324, dist:329, lum:367, go:382, intro:391, off:406, help:420, banner:443, msg:455, set:557, windArt:567, goalHud:584, end:741, result:773, tr:791, on:877, leave:916, ask:930, mv:973, up:1002, pad:1011
+## js/ui.js (1081 lines) - Screens, HUD and flow
+FL.ui:3, $:4, esc:15, nine:16, fit:33, show:50, toast:57, jersey:67, arrow:95, teams:98, cycle:126, lineup:137, swap:160, apply:207, inGame:216, change:224, opts:239, kick:308, startMatch:324, dist:329, lum:367, go:382, intro:391, off:406, help:420, banner:443, msg:455, set:557, windArt:567, goalHud:584, end:741, result:773, tr:794, on:880, leave:919, ask:933, mv:976, up:1005, pad:1014
 
 ## js/career.js (864 lines) - Team Career and Player Career screens
 FL.career:3, money:20, btn:31, pager:32, form:40, open:47, start:57, setupNew:67, drawSetup:82, hub:145, draw:155, vs:172, sco:175, lastR:176, next:184, offersBox:245, newsLines:259, line:264, cap:281, rowP:285, squad:289, market:300, attrs:328, detail:338, ladBar:391, ladder:395, leaders:396, row:408, clubs:420, news:436, self:443, deals:452, side:477, after:478, heroPay:483, finalScene:487, originScene:499, ground:509, simScene:510, men:513, play:530, sim:566, origin:584, act:613, S:848, S:851, mode:856, mode:859

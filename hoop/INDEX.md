@@ -12,7 +12,7 @@ Files in `shared/` are copies: edit the root `shared/` of the legends repo and r
 
 ## shared/base.css (61 lines) - The visual base of all six Legends games: page, buttons, cards, switches, pause and help windows
 
-## css/style.css (525 lines)
+## css/style.css (526 lines)
 
 ## shared/pads.css (29 lines) - Touch buttons, the part that is the same in all six games
 
@@ -21,8 +21,8 @@ Files in `shared/` are copies: edit the root `shared/` of the legends repo and r
 ## js/data.js (361 lines) - The 30 teams and their players
 FL.rng:5, HL.TEAMS:177, HL.IDS:178, HL.ATTR:187, HL.ATTRN:188, HL.POSN:200, HL.POSS:201, lim:217, HL.ovr:218, hash:219, HL.make:224, HL.bulk:265, HL.SIG:267, HL.team:289, HL.best:325, HL.rate:342, HL.STR:353
 
-## js/sim.js (1799 lines) - The match: rules, ball, players and the computer
-HL.COURT:23, HL.TOP:24, HL.dunkPose:26, HL.Match:50, constructor:52, ev:117, rnd:120, team:123, W:126, U:129, hd:132, st:135, sk:139, lockP:142, me:145, mine:148, say:151, is3:155, near:159, jump:172, tip:178, give:203, dead:232, contest:252, pct:274, win:284, shoot:295, finish:322, release:346, blocked:379, fly:398, arm:426, arrive:437, score:473, heatUp:526, loose:535, land:554, lane:561, aim:573, aimLong:597, pass:633, at:677, open:682, tire:693, steal:698, mom:726, shove:730, cross:756, step:780, doTip:825, period:877, spill:904, party:918, five:949, nextQ:967, doDead:995, brain:1039, ev1:1265, handler:1268, air:1348, move:1362, acting:1467, ball:1582, ctlTo:1732, hint:1735, hint2:1746, rating:1754, report:1757, mvp:1767, HL.simMatch:1773, HL.quick:1785, HL.BASE:1797
+## js/sim.js (1812 lines) - The match: rules, ball, players and the computer
+HL.COURT:30, HL.TOP:31, HL.dunkPose:33, HL.Match:57, constructor:59, ev:130, rnd:133, team:136, W:139, U:142, hd:145, st:148, sk:152, lockP:155, me:158, mine:161, say:164, is3:168, near:172, jump:185, tip:191, give:216, dead:245, contest:265, pct:287, win:297, shoot:308, finish:335, release:359, blocked:392, fly:411, arm:439, arrive:450, score:486, heatUp:539, loose:548, land:567, lane:574, aim:586, aimLong:610, pass:646, at:690, open:695, tire:706, steal:711, mom:739, shove:743, cross:769, step:793, doTip:838, period:890, spill:917, party:931, five:962, nextQ:980, doDead:1008, brain:1052, ev1:1278, handler:1281, air:1361, move:1375, acting:1480, ball:1595, ctlTo:1745, hint:1748, hint2:1759, rating:1767, report:1770, mvp:1780, HL.simMatch:1786, HL.quick:1798, HL.BASE:1810
 
 ## js/comp.js (217 lines) - The season and the playoffs
 make:8, next:54, add:78, auto:86, put:100, play:114, seed:148, adv:172, finish:191, place:195, top:204
@@ -45,8 +45,8 @@ txt:8, person:21, HL.dunkName:23, mk:78, half:205, P:219, near:943
 ## shared/store.js (138 lines) - SHARED by the six games: edit shared/ in the legends repo, then run tools/shared.py
 FL.store:4, K:5, ready:11, local:20, push:28, pull:61, save:86, load:99, wipe:106, FL.settings:119, load:120, save:130
 
-## js/ui.js (1040 lines) - Screens, controls, HUD and the game loop
-$:3, write:36, rgb:41, flag:47, fit:66, show:83, toast:92, line:99, jersey:111, arrow:118, order:121, teams:126, cycle:160, drawLu:184, tapLu:214, apply:260, inPlay:269, settings:271, live:279, opts:284, kitsFor:321, start:326, mode:369, help:374, banner:392, msg:408, event:417, hud:496, finale:557, unscene:571, box:578, end:588, quickGo:615, mine:626, clear:635, read:656, chip:713, go:749, loop:783, on:859, ask:920, mv:955, up:989, pad:1000
+## js/ui.js (1045 lines) - Screens, controls, HUD and the game loop
+$:3, write:36, rgb:41, flag:47, fit:66, show:83, toast:92, line:99, jersey:111, arrow:118, order:121, teams:126, cycle:160, drawLu:184, tapLu:214, apply:260, inPlay:269, settings:271, live:279, opts:284, kitsFor:321, start:326, mode:369, help:374, banner:392, msg:408, event:417, hud:496, finale:557, unscene:571, box:578, end:588, quickGo:618, mine:629, clear:638, read:659, chip:716, go:752, loop:786, on:862, ask:923, mv:958, up:992, pad:1003
 
 ## js/modes.js (656 lines) - Season and Player Career
 $:3, bar:20, big:27, paint:29, rec:35, tables:36, bracket:52, scorers:70, half:73, last:78, grid:86, done:89, drift:95, ending:104, go:113, nextInfo:127, saveSea:138, seaNew:139, seaStart:150, seaDraw:157, seaPlay:198, saveCar:216, newP:222, squad:224, role:230, cost:242, grab:243, carNew:251, season:289, create:292, carDraw:335, carPlay:408, nextYear:455, offers:503, sign:523, HL.modes:537, open:538, tap:555, sea:648, car:651

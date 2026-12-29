@@ -1,5 +1,5 @@
 // Written by tools/build.py: do not edit sw.js by hand.
-const VERSION = 'legends-568bebc4b15c',
+const VERSION = 'legends-6ecd3d66078c',
   FILES = [
  "index.html",
  "offline.js",

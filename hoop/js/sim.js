@@ -16,6 +16,13 @@
       Hard: { spd: 1.09, mate: 0.97, gap: 0.78, lag: 0.6, two: 0, read: 1.5, skill: 1.65, tac: 1.28, hand: 0.095, win: 0.8 }
     },
     FLAT = { spd: 1, mate: 1, gap: 1, lag: 1, two: 0, read: 1, skill: 1, tac: 1, hand: 0, win: 1 };
+  // how hard the rival is to beat, in rating points for skill only: base for two equal sides, then a share of every point your side
+  // is rated above it (over) or below it (under). Not when you play one man of the team. Ratings on screen stay the same
+  const TOUGH = {
+    Easy: { base: 0, over: 1, under: .4 },
+    Normal: { base: 0, over: 1, under: .4 },
+    Hard: { base: 0, over: 1, under: .4 }
+  };
   const HX = [L - 1.6, 1.6]; // team 0 attacks to the right
   // the long pass (PASS held). cone: degrees off the stick; near, far: metres that suit it; max: its reach; v: metres per second
   const LONG = { cone: 58, near: 6, far: 15, max: 24, v: 17 };
@@ -58,6 +65,12 @@
       this.human = !o.sim;
       this.level = DIFF[o.level] ? o.level : 'Normal';
       this.diff = this.human ? DIFF[this.level] : FLAT;
+      {
+        const T = TOUGH[this.level],
+          ov = (t) => t.five.reduce((s, d) => s + d.ovr, 0) / t.five.length,
+          gap = ov(o.teams[0]) - ov(o.teams[1]);
+        this.tough = this.human && this.lock === undefined ? cl(T.base + gap * (gap > 0 ? T.over : T.under), -10, 16) / 39 : 0;
+      }
       this.helpT = 0;
       this.q = o.from ? o.from.q : 1;
       this.pts = o.from ? [...o.from.pts] : [0, 0];
@@ -137,7 +150,7 @@
       return s[p.d.num] || (s[p.d.num] = { d: p.d, pts: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, reb: 0, ast: 0, stl: 0, blk: 0, to: 0, dnk: 0 });
     }
     sk(p, a) {
-      return nm(p.d.a[a]) + (p.hot > 0 ? 0.08 : 0) - (100 - p.stam) * 0.001;
+      return nm(p.d.a[a]) + (p.t === 1 && a !== 'spd' && a !== 'dnk' ? this.tough : 0) + (p.hot > 0 ? 0.08 : 0) - (100 - p.stam) * 0.001;
     }
     lockP() {
       return this.lock === undefined ? null : this.p[this.lock];

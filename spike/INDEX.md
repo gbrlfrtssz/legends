@@ -12,7 +12,7 @@ Files in `shared/` are copies: edit the root `shared/` of the legends repo and r
 
 ## shared/base.css (61 lines) - The visual base of all six Legends games: page, buttons, cards, switches, pause and help windows
 
-## css/style.css (452 lines)
+## css/style.css (453 lines)
 
 ## shared/pads.css (29 lines) - Touch buttons, the part that is the same in all six games
 
@@ -21,8 +21,8 @@ Files in `shared/` are copies: edit the root `shared/` of the legends repo and r
 ## js/data.js (517 lines) - Nations, pools and squads for the 2027 World Cups
 FL.rng:4, SL.NAT:13, SL.POOLS:61, SL.CITY:69, SL.STR:144, SL.ATTR:321, SL.ATTRN:322, SL.POSN:337, SL.ovr:338, hash:339, SL.make:344, SL.PX:436, SL.tall:437, SL.look:438, SL.team:448, SL.SLOTS:487, SL.best:488, SL.rate:505, SL.hash:515
 
-## js/sim.js (1150 lines) - The match: rules, ball, players and the computer
-SL.LV:17, SL.Match:18, constructor:20, ev:73, rnd:76, zone:79, front:82, W:86, U:89, team:92, sk:95, st:100, mine:106, lockP:109, say:114, go:118, spot:122, setup:135, fly:185, at:192, left:197, inC:200, jump:203, serveHit:209, assign:264, receive:308, options:399, defend:417, setBall:420, attack:515, floor:657, heatUp:687, point:696, target:795, step:800, serve:845, play:908, run:990, hint:1094, rating:1104, report:1107, mvp:1117, SL.simMatch:1124, SL.quick:1134
+## js/sim.js (1163 lines) - The match: rules, ball, players and the computer
+SL.LV:24, SL.Match:25, constructor:27, ev:86, rnd:89, zone:92, front:95, W:99, U:102, team:105, sk:108, st:113, mine:119, lockP:122, say:127, go:131, spot:135, setup:148, fly:198, at:205, left:210, inC:213, jump:216, serveHit:222, assign:277, receive:321, options:412, defend:430, setBall:433, attack:528, floor:670, heatUp:700, point:709, target:808, step:813, serve:858, play:921, run:1003, hint:1107, rating:1117, report:1120, mvp:1130, SL.simMatch:1137, SL.quick:1147
 
 ## js/comp.js (220 lines) - Competitions: pools, tables and knockouts
 table:39, next:69, score:90, auto:96, play:115, knock:153, finish:195, place:199
@@ -42,8 +42,8 @@ rows:427, tw:440, text:441, put:444, SL.K.text:473, flagAt:474, edge:571, runs:7
 ## shared/store.js (138 lines) - SHARED by the six games: edit shared/ in the legends repo, then run tools/shared.py
 FL.store:4, K:5, ready:11, local:20, push:28, pull:61, save:86, load:99, wipe:106, FL.settings:119, load:120, save:130
 
-## js/ui.js (974 lines) - Screens, controls, HUD and the game loop
-$:3, write:36, flag:41, fit:60, show:77, toast:87, line:94, jersey:106, arrow:113, order:116, teams:119, rules:150, cycle:151, drawLu:169, tapLu:197, apply:244, inPlay:253, fits:254, settings:258, live:266, steps:273, opts:279, rgb:316, kitsFor:322, start:327, help:369, banner:387, msg:399, event:408, callable:464, hud:466, finale:522, unscene:537, end:547, quickGo:585, clear:591, read:623, opened:663, loop:725, on:801, ask:868, mv:903, up:932, pad:941
+## js/ui.js (979 lines) - Screens, controls, HUD and the game loop
+$:3, write:36, flag:41, fit:60, show:77, toast:87, line:94, jersey:106, arrow:113, order:116, teams:119, rules:150, cycle:151, drawLu:169, tapLu:197, apply:244, inPlay:253, fits:254, settings:258, live:266, steps:273, opts:279, rgb:316, kitsFor:322, start:327, help:369, banner:387, msg:399, event:408, callable:464, hud:466, finale:522, unscene:537, end:547, quickGo:588, clear:594, read:626, opened:666, loop:728, on:804, ask:871, mv:906, up:935, pad:944
 
 ## js/modes.js (681 lines) - World Cup and Player Career
 $:3, bar:18, big:24, paint:26, pools:34, bracket:43, scorers:65, half:68, last:73, natGrid:85, done:87, saveCup:92, cupNew:93, cupStart:103, cupDraw:111, drift:152, ending:162, cupPlay:185, saveCar:209, rnd:211, newP:220, rank:221, calendar:223, pots:230, event:235, squad:271, role:287, cost:300, news:301, carNew:305, pv:331, grab:343, create:351, carDraw:390, carPlay:459, nextEv:510, SL.modes:550, open:551, tap:575, cup:672, car:675

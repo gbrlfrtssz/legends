@@ -26,6 +26,14 @@ window.FL = window.FL || {};
     Normal: { spd: 1.008, mate: 1, air: 0.95, tac: 0.02 },
     Hard: { spd: 1.02, mate: 1.01, air: 1.08, tac: 0.03, gap: 1.6 }
   };
+  // how hard the other side is to beat, in rating points for skill only (never speed, strength or stamina): base for two equal sides, then a share of
+  // every point your side is rated above it (over) or below it (under). Player Career keeps the plain level
+  const TOUGH = {
+    Easy: { base: 5, over: 1.5, under: 1.1 },
+    Normal: { base: 9.5, over: 1.5, under: 1.1 },
+    Hard: { base: 4.3, over: 1.5, under: 1.1 }
+  };
+  const BODY = { spd: 1, acc: 1, str: 1, sta: 1 };
   // slots: 0 KD 1 GD 2 GD 3 RK 4 MID 5 MID 6 GF 7 GF 8 KF. Everybody has a direct opponent: three back, three in the middle, three forward
   const OPP = [8, 6, 7, 3, 4, 5, 1, 2, 0];
   // where each man sits around the ball when his side has it: metres ahead, metres across, share of the width kept from the middle
@@ -96,6 +104,12 @@ window.FL = window.FL || {};
       this.mk = null;
       this.siren = false;
       this.stat = [0, 1].map(() => ({ disp: 0, marks: 0, tackles: 0, hitouts: 0, in50: 0, frees: 0, errors: 0, time: 0 }));
+      {
+        const T = TOUGH[difficulty],
+          avg = (l) => l.reduce((a, d) => a + d.ovr, 0) / l.length,
+          gap = avg(squads[0]) - avg(squads[1]);
+        this.tough = human && lock === undefined ? cl(T.base + gap * (gap > 0 ? T.over : T.under), -6, 24) : 0;
+      }
       this.p = [];
       squads.forEach((nine, t) =>
         nine.forEach((d, i) =>
@@ -163,7 +177,7 @@ window.FL = window.FL || {};
     att(p, k) {
       const tr = p.d.trait;
       return (
-        p.d.a[k] * (1 + p.form * 0.006) +
+        (p.d.a[k] + (p.t === 1 && !BODY[k] ? this.tough : 0)) * (1 + p.form * 0.006) +
         (this.fire[p.t] > 0 ? 5 : 0) +
         (tr && this.tight() ? (tr === 'clutch' ? 4 : tr === 'nervy' ? -3 : 0) : 0)
       );
