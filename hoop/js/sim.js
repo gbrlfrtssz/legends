@@ -26,6 +26,9 @@
   const HX = [L - 1.6, 1.6]; // team 0 attacks to the right
   // the long pass (PASS held). cone: degrees off the stick; near, far: metres that suit it; max: its reach; v: metres per second
   const LONG = { cone: 58, near: 6, far: 15, max: 24, v: 17 };
+  // your passes. EYE: share of the aim that follows the screen. LEAN: metres the stick can pull the receiver off the ball's path
+  const EYE = 0.75,
+    LEAN = 0.5;
   const TOP = 0.5; // seconds from pressing SHOOT to the top of the jump
   HL.COURT = { L, W: WD, HX, RIM };
   HL.TOP = TOP;
@@ -594,7 +597,7 @@
           d = D(dx, dy) || 1;
         let s =
           l > 0.3
-            ? ((dx * mx + dy * my) / d / l) * 3 - d * 0.04
+            ? 3 - this.offLine(p, q, mx, my) / 15 - d * 0.02 - (this.lane(p, q.x, q.y) < 0.5 ? 0.5 : 0)
             : Math.min(2.5, this.lane(p, q.x, q.y)) * 0.5 + this.pct(q, this.contest(q)[0]) * (this.is3(q.t, q.x, q.y) ? 3 : 2);
         if (q.cut > 0) s += 0.3;
         if (s > bs) {
@@ -603,6 +606,16 @@
         }
       }
       return b;
+    }
+    // degrees between the stick and a team-mate: the mean of what the court says and what the eye sees on the screen
+    offLine(p, q, mx, my) {
+      const off = (x, y, u, v) => (Math.acos(cl((x * u + y * v) / ((D(x, y) || 1) * (D(u, v) || 1)), -1, 1)) * 180) / Math.PI,
+        a = off(q.x - p.x, q.y - p.y, mx, my);
+      if (!this.eye) return a;
+      const e0 = this.eye(p.x, p.y),
+        [x, y] = this.eye(q.x, q.y),
+        [sx, sy] = this.stick || [mx, my];
+      return a * (1 - EYE) + off(x - e0[0], y - e0[1], sx, sy) * EYE;
     }
     // PASS held: the strong pass goes where the stick points. How far a team-mate is off that line is the mean of what the court
     // says and what the eye sees (this.eye, set by the screen: the side camera squashes the depth). Nobody more than CONE
@@ -1219,7 +1232,7 @@
           // letting go of the stick and of PASS at the same moment still counts as aiming; no stick at all: the man with the best shot
           if (mv > 0.25) this.aimed = { x: inp.mx, y: inp.my, s: inp.stick, t: this.t };
           const g = (inp.aim || inp.long) && this.aimed && this.t - this.aimed.t < 0.2 ? this.aimed : null;
-          this.stick = g && g.s;
+          this.stick = inp.aim || inp.long ? g && g.s : inp.stick;
           this.far = !!inp.aim;
           this.pick = inp.aim || inp.long ? (g ? this.aimLong(me, g.x, g.y) : this.aim(me, 0, 0)) : this.aim(me, inp.mx, inp.my);
           if (press) this.shoot(me);
@@ -1397,7 +1410,8 @@
         let wx = 0,
           wy = 0;
         if (p.stun > 0 || (hold && p.act.k !== 'after')) v = 0;
-        if (you && mv > 0.15) {
+        const due = you && b.st === 'pass' && this.fl && this.fl.to === p; // the ball is coming to you: meet it, the stick only leans
+        if (you && mv > 0.15 && !due) {
           wx = (inp.mx / Math.max(1, mv)) * v;
           wy = (inp.my / Math.max(1, mv)) * v;
           if (this.o.auto !== false && b.st === 'loose') {
@@ -1408,8 +1422,8 @@
             wy = wy * 0.7 + (dy / l) * Math.min(1, l) * v * 0.4;
           }
         } else if (!you || (this.o.auto !== false && p !== h) || (this.fl && this.fl.to === p)) {
-          const dx = p.tx - p.x,
-            dy = p.ty - p.y,
+          const dx = p.tx + (due ? inp.mx * LEAN : 0) - p.x,
+            dy = p.ty + (due ? inp.my * LEAN : 0) - p.y,
             l = D(dx, dy);
           if (l > 0.12 && !(p === h && this.phase !== 'live')) {
             const s = Math.min(v, l * 5);
