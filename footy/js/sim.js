@@ -87,6 +87,22 @@ window.FL = window.FL || {};
   // cut-off for the rest of the defence. near: closer than this a man goes straight at the runner. wide: how far from the middle of
   // the field counts as an edge. reach, deep: how near, across and in front, a man of the line has to be to leave his mark for the runner
   const CUT = { near: 7, speed: 0.99, wide: 9, reach: 16, deep: 14 };
+  // the give-back on the edge: the winger returns the ball to the man who gave it to him. wide: how far from the middle counts as
+  // the edge. in: the inside defender holds this far inside the first passer, near: only a man this close can guard him.
+  // read: how much sooner the defence reads a ball going back where it came from. burst: seconds of extra speed for the man who takes
+  // it back. shut: how much sooner the next defenders close on that man. ai: how often the computer plays it, a second, and most: how many times in one tackle count
+  const BACK = {
+    wide: 13,
+    in: 0.6,
+    up: 2.2,
+    near: 15,
+    read: 0.35,
+    burst: 0,
+    shut: 0.35,
+    ai: { Easy: 2, Normal: 8, Hard: 11 },
+    most: { Easy: 1, Normal: 2, Hard: 2 },
+    close: 3.8
+  };
   const LAST = { hold: 25, speed: 1.08, tackle: 0.12, floor: 0.72 };
   const GAS = { free: 2.9, kg: 0.95, fade: 0.032, most: 0.17, burn: 3, rest: 1.6 };
   // one on one nothing is certain: the surest tackle still fails now and then, the worst one sometimes works.
@@ -441,6 +457,7 @@ window.FL = window.FL || {};
       if (kk === this.dh && kk !== p && this.inRange(t))
         this.dh = mates.filter((q) => q !== kk).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; // the kicker stands back for the shot
       this.passes = 0;
+      this.backs = 0;
       this.setLanes(t, [p, this.dh]);
       this.setLanes(1 - t, []);
       if (t === 1) this.pick();
@@ -619,6 +636,8 @@ window.FL = window.FL || {};
       b.pt = 0;
       b.pd = PASS.base + d / (long ? PASS.long : PASS.speed);
       b.long = long && d > 13;
+      b.back = this.passes > 0 && q === p.asb;
+      if (b.back && Math.abs(q.y - MID) < Math.abs(p.y - MID)) this.backs = (this.backs || 0) + 1;
       b.tried = {};
       const hot = this.team(1 - p.t).some((e) => e.st === 'up' && Math.hypot(e.x - p.x, e.y - p.y) < 2);
       b.fwd =
@@ -790,6 +809,7 @@ window.FL = window.FL || {};
       b.pd = 0.12 + d / 30;
       b.tried = {};
       b.long = false;
+      b.back = false;
       b.safe = true;
       b.fwd = false;
       this.passes++;
@@ -1434,6 +1454,7 @@ window.FL = window.FL || {};
               b.tried[d.id] = 1;
               if (this.r() < 0.1 + (this.att(d, 'awa') - 75) / 220) {
                 this.error(b.from);
+                d.asb = null;
                 this.give(d);
                 this.tk = 1;
                 this.form(d, 2);
@@ -1463,7 +1484,8 @@ window.FL = window.FL || {};
           q.asb = b.from;
           const g = q.x;
           this.give(q);
-          q.run = 0.8;
+          if (b.back) q.backed = q.got;
+          q.run = b.back ? BACK.burst : 0.8;
           q.gx = g;
           q.anim = 'catch';
           q.animT = 0.14;
@@ -1574,6 +1596,7 @@ window.FL = window.FL || {};
         this.ev('regather', { p });
       }
       this.passes = 0;
+      this.backs = 0;
       this.give(p);
       p.anim = 'catch';
       p.animT = 0.22;
@@ -1870,6 +1893,7 @@ window.FL = window.FL || {};
           b.pt <
             b.pd *
               (this.human ? REACT[this.level] : REACT.Normal) *
+              (b.back ? BACK.read : 1) *
               (1 - (this.human && D === 0 ? 0.85 : GOALLINE.read) * this.close(A, b.from ? b.from.x : c.x))
           ? b.from
           : c,
@@ -1894,7 +1918,7 @@ window.FL = window.FL || {};
       const z = this.close(A, c.x),
         late = this.liveT < 0.3 * (1 - z),
         hold = this.fresh(c),
-        kept = b.c ? this.t - c.got : 0,
+        kept = b.c ? this.t - c.got + (this.backs && c.backed === c.got ? BACK.shut : 0) : 0,
         Q0 = this.human && D === 1 ? this.diff : OWN,
         Q = z
           ? {
@@ -1918,6 +1942,24 @@ window.FL = window.FL || {};
           const g = this.fx(A, q.x) - mf;
           return q.i !== 0 && q.st === 'up' && g > 0.5 && Math.abs(q.y - man.y) < 3 + g * 0.5;
         });
+      // the man who gave the winger the ball stays marked: one inside defender does not go with the ball
+      const from = b.c === c && this.passes > 0 && !c.beat ? c.asb : null,
+        wall =
+          from &&
+          from.t === A &&
+          from.st === 'up' &&
+          Math.abs(c.y - MID) > BACK.wide &&
+          Math.abs(from.y - MID) < Math.abs(c.y - MID)
+            ? from
+            : null,
+        guard = wall
+          ? chase
+              .filter((p, k) => k > 0 && p.i !== 0 && this.fx(A, p.x) > cf - 1)
+              .filter((p) => !(this.human && p.t === 0 && p.id === this.ctl))
+              .map((p) => [p, Math.hypot(p.x - wall.x, p.y - wall.y)])
+              .filter((x) => x[1] < BACK.near)
+              .sort((x, y) => x[1] - y[1])[0]?.[0]
+          : null;
       chase.forEach((p, k) => {
         const last = p.i === 0 && broken && !late && this.fx(A, p.x) > mf && !(this.human && p.t === 0 && p.id === this.ctl);
         p.last = last;
@@ -1933,6 +1975,10 @@ window.FL = window.FL || {};
           p.tx = p.x;
           p.ty = p.y;
           return;
+        } else if (p === guard && dist > 2) {
+          p.tx = this.wx(A, Math.min(Math.max(cf, this.fx(A, wall.x)) + BACK.up, 100.5));
+          p.ty = wall.y + Math.sign(MID - wall.y) * BACK.in;
+          p.sf = 1;
         } else if (
           k < 1 ||
           g < 0 ||
@@ -2076,6 +2122,27 @@ window.FL = window.FL || {};
         if (f > 78 && this.r() < 0.35) return this.kick(p, 0.12 + this.r() * 0.12, (this.r() - 0.5) * 1.2, 'grub');
         if (f > 56) return this.kick(p, 0.5, (this.r() - 0.5) * 0.9, 'bomb', cl(92 + this.r() * 7 - f, 8, 38));
         return this.kick(p, 0.8 + this.r() * 0.2, p.y > MID ? -0.3 : 0.3);
+      }
+      // the give-back: he draws his man on the edge and returns the ball to the man inside him
+      const w = p.asb;
+      if (
+        !isDH &&
+        w &&
+        w.t === A &&
+        w.st === 'up' &&
+        this.passes > 0 &&
+        (this.backs || 0) < BACK.most[this.level] &&
+        Math.abs(p.y - MID) > BACK.wide &&
+        Math.abs(w.y - MID) < Math.abs(p.y - MID) &&
+        this.fx(A, w.x) <= f + 0.8 &&
+        front < BACK.close &&
+        front > 1.4 &&
+        f < 96 &&
+        // with the line already broken he mostly keeps it
+        this.r() < dt * BACK.ai[this.level] * (foes.filter((e) => this.fx(A, e.x) > f + 0.5).length < 3 ? 0.15 : 1)
+      ) {
+        const room = foes.reduce((m, e) => Math.min(m, Math.hypot(e.x - w.x, e.y - w.y)), 20);
+        if (room > 2.4 && this.pass(p, Math.sign(w.y - p.y) || 1, false, w)) return;
       }
       if (!isDH && smart && this.passes < 2 && held > 0.2 && held < 0.7 && front > 2.5) {
         const side = [-1, 1].find((s) => {
