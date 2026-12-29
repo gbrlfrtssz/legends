@@ -247,6 +247,11 @@ FL.career = (() => {
           .map((o) => {
             const p = L.P(S, o.p),
               b = o.back ? L.P(S, o.back) : null;
+            if (p && o.s)
+              return (
+                `<div class="off"><span>${L.name(o.c)} want to sign <b>${esc(L.last(p))}</b> (${L.ovr(p)}): ${money(o.s)} a year for ${o.y} year${o.y > 1 ? 's' : ''}. ` +
+                `You free up ${money(p.s)} of cap space.</span>${btn('take', 'Accept', 'bx', `data-v="${o.p}"`)}${btn('refuse', 'Refuse', 'bx', `data-v="${o.p}"`)}</div>`
+              );
             return p
               ? `<div class="off"><span>${L.name(o.c)} want <b>${esc(L.last(p))}</b> (${L.ovr(p)})${b ? `, and offer <b>${esc(L.last(b))}</b> (${FL.POS_NAME[b.p].toLowerCase()}, ${L.ovr(b)})` : ' for cap space only'}` +
                   `.</span>${btn('take', 'Accept', 'bx', `data-v="${o.p}"`)}${btn('refuse', 'Refuse', 'bx', `data-v="${o.p}"`)}</div>`
@@ -764,8 +769,9 @@ FL.career = (() => {
         const o = S.inbox.find((x) => x.p === +v),
           q = L.P(S, +v);
         if (a === 'take') {
-          const w = L.trade(S, q, o.c, o.back);
-          ui.toast(w || `Deal done with ${L.name(o.c)}`);
+          const w = L.trade(S, q, o.c, o.back, o.s ? o : null);
+          if (w && L.squad(S, S.me).length <= L.MIN) return ui.toast(`${w}. Sign somebody first`); // the offer stays open
+          ui.toast(w || (o.s ? `${L.last(q)} signs with ${L.name(o.c)}` : `Deal done with ${L.name(o.c)}`));
         } else q.m = Math.max(5, q.m - 4);
         S.inbox = S.inbox.filter((x) => x !== o);
         save();

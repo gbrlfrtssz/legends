@@ -38,8 +38,8 @@ FL.store:4, K:5, ready:11, local:20, push:28, pull:61, save:86, load:99, wipe:10
 ## js/save.js (38 lines) - Settings and records, kept in this browser only
 FL.save:3
 
-## js/league.js (1117 lines) - The league behind both careers: contracts, transfers, calendar, ladder, finals, Origin and ageing
-FL.league:4, rnd:24, pick:30, last:55, val:81, news:126, zero:189, gen:194, season:221, pois:254, zs:266, st:276, credit:312, table:325, setFinals:363, step:419, vote:447, finalsNext:466, W:467, group:544, id:550, confirmed:562, chiefs:590, add:593, chiefsCap:635, rep:677, move:703, freeNum:712, best:750, need:757, replace:764, quiet:781, market:803, fill:896
+## js/league.js (1154 lines) - The league behind both careers: contracts, transfers, calendar, ladder, finals, Origin and ageing
+FL.league:4, rnd:24, pick:30, last:55, val:81, news:126, zero:189, gen:194, season:221, pois:254, zs:266, st:276, credit:312, table:325, setFinals:363, step:419, vote:447, finalsNext:466, W:467, group:544, id:550, confirmed:562, chiefs:590, add:593, chiefsCap:635, rep:677, move:703, freeNum:712, best:750, need:757, replace:764, quiet:781, market:803, fill:933
 
 ## js/sim.js (2049 lines) - Match engine: Australian rules, movement and AI
 cl:13, half:52, inY:53, out:57, Match:59, dir:156, fx:159, wx:162, team:165, ev:168, tally:171, tight:174, att:177, near:185, room:198, goalDist:203, angle:206, form:209, boost:214, wait:223, speed:228, take:238, mine:241, give:244, pick:273, dead:282, centre:292, ballUp:328, ruck:341, ruckStep:374, hold:451, free:464, kickIn:492, ended:512, mates:543, longMate:562, disposal:579, pass:584, range:608, target:612, flight:643, arc:646, kickTo:651, passKick:695, landing:706, contest:714, tryCatch:748, drop:758, mark:814, afterMark:854, spill:861, canShoot:887, chance:891, goalAim:900, snap:928, aiSnap:941, setShot:948, drift:989, convStep:992, goal:1043, behind:1065, special:1076, tackle:1092, made:1121, wrapStep:1173, foulRisk:1229, sub:1232, report:1248, step:1255, bell:1306, markStep:1322, playOn:1346, move:1358, ballStep:1436, contact:1600, evade:1612, aiming:1619, user:1644, think:1730, around:1887, shape:1909, carrier:1949, best:2037, zero:2041, FL.points:2043, FL.zero:2044, FL.gbp:2045, FL.Match:2046, FL.FIELD:2047
@@ -77,8 +77,8 @@ make:13, cup:22, b:23, shield:47, row:48, play:59, load:92, put:95, cols:108, sh
 ## js/ui.js (1081 lines) - Screens, HUD and flow
 FL.ui:3, $:4, esc:15, nine:16, fit:33, show:50, toast:57, jersey:67, arrow:95, teams:98, cycle:126, lineup:137, swap:160, apply:207, inGame:216, change:224, opts:239, kick:308, startMatch:324, dist:329, lum:367, go:382, intro:391, off:406, help:420, banner:443, msg:455, set:557, windArt:567, goalHud:584, end:741, result:773, tr:794, on:880, leave:919, ask:933, mv:976, up:1005, pad:1014
 
-## js/career.js (864 lines) - Team Career and Player Career screens
-FL.career:3, money:20, btn:31, pager:32, form:40, open:47, start:57, setupNew:67, drawSetup:82, hub:145, draw:155, vs:172, sco:175, lastR:176, next:184, offersBox:245, newsLines:259, line:264, cap:281, rowP:285, squad:289, market:300, attrs:328, detail:338, ladBar:391, ladder:395, leaders:396, row:408, clubs:420, news:436, self:443, deals:452, side:477, after:478, heroPay:483, finalScene:487, originScene:499, ground:509, simScene:510, men:513, play:530, sim:566, origin:584, act:613, S:848, S:851, mode:856, mode:859
+## js/career.js (870 lines) - Team Career and Player Career screens
+FL.career:3, money:20, btn:31, pager:32, form:40, open:47, start:57, setupNew:67, drawSetup:82, hub:145, draw:155, vs:172, sco:175, lastR:176, next:184, offersBox:245, newsLines:264, line:269, cap:286, rowP:290, squad:294, market:305, attrs:333, detail:343, ladBar:396, ladder:400, leaders:401, row:413, clubs:425, news:441, self:448, deals:457, side:482, after:483, heroPay:488, finalScene:492, originScene:504, ground:514, simScene:515, men:518, play:535, sim:571, origin:589, act:618, S:854, S:857, mode:862, mode:865
 
 ## js/origin.js (343 lines) - State of Origin: pick a state and play a short carnival
 FL.originMode:2, $:3, S:19, men:35, best:42, mine:50, cards:57, count:67, order:81, add:87, fixture:105, record:114, scene:141, play:148, sim:168, btn:192, draw:193, open:270, act:277, S:338

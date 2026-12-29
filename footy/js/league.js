@@ -807,6 +807,17 @@ FL.league = (() => {
           news(S, `${L.name(o.c)} made an offer for ${last(p)}.`, 'market');
         }
       }
+      if (rnd(S) < 0.6 && S.inbox.length < 3)
+        for (const p of shuffle(
+          S,
+          L.squad(S, S.me).filter((x) => !S.inbox.some((o) => o.p === x.i))
+        ).slice(0, 5)) {
+          const o = L.wants(S, p);
+          if (!o) continue;
+          S.inbox.push({ ...o, p: p.i, w: 1 });
+          news(S, `${L.name(o.c)} want to sign ${last(p)}.`, 'market');
+          break;
+        }
     }
   };
   // clubs that would take one of your players, each with a player to send back or cap space only
@@ -842,15 +853,33 @@ FL.league = (() => {
       .filter(Boolean)
       .slice(0, 3);
   };
-  L.trade = (S, p, c, back) => {
+  // a club that wants to sign one of your players outright. He has already said yes, so the answer is up to the user
+  L.wants = (S, p) => {
+    if (p.go !== undefined) return null;
+    const o = L.ovr(p);
+    for (const c of shuffle(
+      S,
+      L.clubs(S).filter((x) => x !== p.c)
+    )) {
+      if (o < best(S, c, p.p) - 3) continue;
+      const s = Math.round((L.value(p) * (1.02 + rnd(S) * 0.3)) / 10) * 10,
+        y = 1 + Math.floor(rnd(S) * 3);
+      if (!L.legal(S, c, p, s) && rnd(S) < L.playerSays(S, p, c, s, y)) return { c, back: 0, s, y };
+    }
+    return null;
+  };
+  // back: the player who comes the other way, 0 for none. deal: the salary and years when the club signs him outright
+  L.trade = (S, p, c, back, deal) => {
     const x = back ? L.P(S, back) : null;
     if (x && x.c !== c) return 'That offer is gone';
     if (!x && L.squad(S, S.me).length <= L.MIN) return `You need at least ${L.MIN} players`;
+    const bad = deal && L.legal(S, c, p, deal.s);
+    if (bad) return `${L.name(c)} pulled out: ${bad[0].toLowerCase()}${bad.slice(1)}`;
     const me = p.c,
       v = L.value(p);
     p.c = c;
-    p.s = v;
-    p.y = 2;
+    p.s = deal ? deal.s : v;
+    p.y = deal ? deal.y : 2;
     p.num = freeNum(S, c, p);
     p.m = 70;
     if (x) {
@@ -859,8 +888,16 @@ FL.league = (() => {
       x.m = Math.max(x.m, 62);
       x.y = Math.max(1, x.y);
     }
-    S.inbox = S.inbox.filter((o) => o.p !== p.i && o.back !== back);
-    news(S, x ? `${last(p)} goes to ${L.name(c)}, ${last(x)} comes back.` : `${last(p)} leaves for ${L.name(c)}.`, 'move');
+    S.inbox = S.inbox.filter((o) => o.p !== p.i && (!back || o.back !== back));
+    news(
+      S,
+      x
+        ? `${last(p)} goes to ${L.name(c)}, ${last(x)} comes back.`
+        : deal
+          ? `${last(p)} signs with ${L.name(c)} for ${deal.y} year${deal.y > 1 ? 's' : ''}.`
+          : `${last(p)} leaves for ${L.name(c)}.`,
+      'move'
+    );
     return '';
   };
   const fill = (S) => {

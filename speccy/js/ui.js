@@ -1075,6 +1075,6 @@ FL.ui = (() => {
     pad('#cvt', () => I.press('tap'));
   };
   // the version, small, in the corner of the menu
-  $('#menu').insertAdjacentHTML('beforeend', '<small id="ver">v1.1</small>');
+  $('#menu').insertAdjacentHTML('beforeend', '<small id="ver">v1.2</small>');
   return ui;
 })();
