@@ -650,6 +650,18 @@ FL.league = (() => {
       g = S.tab[c].w + S.tab[c].l;
     return L.rating(L.nine(S, c)) + (g > 4 ? (9 - t) * 0.25 : 0);
   };
+  // what 1, 2, 3 or 4 years do to his answer. The young want to talk again soon, the others want to be safe
+  const TERM = { young: [0.06, 0.06, -0.08, -0.22], prime: [-0.2, -0.04, 0.06, 0.08], old: [-0.25, -0.05, 0.08, 0.16] };
+  L.term = (p, yrs) => TERM[p.g <= 23 ? 'young' : p.g < 30 ? 'prime' : 'old'][cl(yrs, 1, 4) - 1];
+  L.wish = (p) => `He wants ${p.g <= 23 ? '1 or 2 years' : p.g < 30 ? '3 or 4 years' : 'a long deal'}.`;
+  // the deal he already has: easy to leave in its last year, harder with years to go
+  const tied = (p, c) => (p.c < 0 || p.c === c ? 0 : p.y <= 1 ? 0.05 : (p.y - 1) * -0.04);
+  // the years a computer club offers: a guess that leans to what he wants
+  const years = (S, p) => {
+    const a = 1 + Math.floor(rnd(S) * 4),
+      b = 1 + Math.floor(rnd(S) * 4);
+    return L.term(p, a) >= L.term(p, b) ? a : b;
+  };
   L.playerSays = (S, p, c, sal, yrs) => {
     const o = L.ovr(p),
       v = L.value(p),
@@ -664,7 +676,8 @@ FL.league = (() => {
         (sal / v - 1) * 1.7 +
         (starts ? 0.14 : -0.24) +
         (rep(S, c) - rep(S, p.c)) * 0.03 +
-        (p.g >= 30 ? (yrs - 1) * 0.05 : (yrs - 2) * -0.02) +
+        L.term(p, yrs) +
+        tied(p, c) +
         (stay ? 0.16 + (p.m - 60) * 0.006 : p.c < 0 ? 0.22 : (50 - p.m) * 0.006 - 0.06),
       0.02,
       0.97
@@ -696,7 +709,10 @@ FL.league = (() => {
     if (bad) return { ok: false, why: bad };
     const renew = p.c === c;
     if (!renew && rnd(S) > L.clubSays(S, p, sal)) return { ok: false, why: `${L.name(p.c)} will not let him go`, no: 1 };
-    if (rnd(S) > L.playerSays(S, p, c, sal, yrs)) return { ok: false, why: renew ? 'He wants more to stay' : 'He turned you down', no: 1 };
+    if (rnd(S) > L.playerSays(S, p, c, sal, yrs)) {
+      const no = renew ? 'He wants more to stay' : 'He turned you down';
+      return { ok: false, why: L.term(p, yrs) > -0.08 ? no : `He said no: he wants a ${p.g <= 23 ? 'shorter' : 'longer'} deal`, no: 1 };
+    }
     const from = move(S, p, c, sal, yrs);
     if (!renew) {
       news(
@@ -790,7 +806,7 @@ FL.league = (() => {
         .sort((a, b) => L.ovr(b) - L.ovr(a));
       for (const p of l.filter(() => rnd(S) < 0.6).slice(0, 4)) {
         const sal = Math.round((L.value(p) * (1.02 + rnd(S) * 0.3)) / 10) * 10;
-        if (L.bid(S, p, c, sal, 1 + Math.floor(rnd(S) * 3)).ok) break;
+        if (L.bid(S, p, c, sal, years(S, p)).ok) break;
         if (rnd(S) < 0.2) news(S, `${L.name(c)} missed out on ${last(p)}.`, 'rumour');
       }
     }
@@ -863,7 +879,7 @@ FL.league = (() => {
     )) {
       if (o < best(S, c, p.p) - 3) continue;
       const s = Math.round((L.value(p) * (1.02 + rnd(S) * 0.3)) / 10) * 10,
-        y = 1 + Math.floor(rnd(S) * 3);
+        y = years(S, p);
       if (!L.legal(S, c, p, s) && rnd(S) < L.playerSays(S, p, c, s, y)) return { c, back: 0, s, y };
     }
     return null;

@@ -361,7 +361,7 @@ FL.career = (() => {
       return (
         head +
         (`<div class="bid"><p class="hi">${own ? 'New deal' : 'Your offer'}. Players like him ask about ${money(v)}` +
-          ` a year.</p><div class="stp"><span>Salary a year</span>${btn('sal', '-', 'bx', 'data-v="-1" aria-label="Less"')}<b>${money(bid.s)}` +
+          ` a year. ${L.wish(p)}</p><div class="stp"><span>Salary a year</span>${btn('sal', '-', 'bx', 'data-v="-1" aria-label="Less"')}<b>${money(bid.s)}` +
           `</b>${btn('sal', '+', 'bx', 'data-v="1" aria-label="More"')}</div><div class="stp"><span>Years</span>${btn('yrs', '-', 'bx', 'data-v="-1" aria-label="Fewer years"')}` +
           `<b>${bid.y}</b>${btn('yrs', '+', 'bx', 'data-v="1" aria-label="More years"')}</div><div class="odds">${own || p.c < 0 ? '' : `<p>${L.name(p.c)} let him go<b>${L.word(L.clubSays(S, p, bid.s))}</b></p>`}` +
           `<p>He says yes<b>${L.word(L.playerSays(S, p, S.me, bid.s, bid.y))}</b></p><p>Cap space after<b>${left < 0 ? '-' : ''}${money(Math.abs(left))}` +
