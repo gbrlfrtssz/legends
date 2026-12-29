@@ -268,6 +268,7 @@ FL.View = class {
         foul: 'whistle',
         back: 0,
         under: 0,
+        fight: 'tackle',
         catchtry: e.ok ? 'beat' : 'whiff',
         catchend: 0
       }[e.e];
@@ -407,7 +408,12 @@ FL.View = class {
       tx = bx + (b.x > 50 ? 1 : -1) * this.W * 0.07;
       ty = by + (b.y < FL.FIELD.WID * 0.58 ? 30 : -62);
     }
-    if (m.fgSet && m.phase !== 'stop') {
+    if (m.pAim) {
+      const p = m.fgSet.k,
+        [ax, ay] = C.px(p.x + (m.poss ? -1 : 1) * m.pAim.dx, p.y + m.pAim.dy);
+      tx = bx + (ax - bx) * 0.6;
+      ty = (by + ay) / 2 - 40;
+    } else if (m.fgSet && !m.fgSet.punt && m.phase !== 'stop') {
       const s = m.poss ? -1 : 1;
       tx = (bx + C.px(m.poss ? 0 : 100, b.y)[0]) / 2 - s * this.W * 0.02;
     }
@@ -502,6 +508,39 @@ FL.View = class {
         Y = y - (this.near ? 104 : 78);
       this.tri(x, Y, 11, 1, 0x14121c);
       this.tri(x, Y + 1, 8, 1, 0xffd83a);
+    }
+    // the kick on the last tackle: the aim swings across the green patch, that is the moment to kick
+    if (m.pAim && m.pAim.me) {
+      const q = m.pAim,
+        p = m.fgSet.k,
+        off = q.a * FL.SWING,
+        good = Math.abs(q.a) < q.win,
+        { T, h, up } = m.arc(p, q),
+        big = this.near ? 2 : 3,
+        [gx, gy] = C.px(p.x + q.dx, p.y + q.dy),
+        [, y1] = C.px(p.x + q.dx, p.y + q.dy + q.win * FL.SWING),
+        [ex, ey] = C.px(p.x + q.dx, p.y + q.dy + off),
+        rh = Math.max(9, (y1 - gy) * 2 + 8);
+      sh.fillStyle(0x14121c, 0.4)
+        .fillEllipse(gx, gy, 58, rh + 6)
+        .fillStyle(0x36c95a, good ? 0.95 : 0.7)
+        .fillEllipse(gx, gy, 52, rh);
+      for (let i = 1; i < 15; i++) {
+        const u = i / 15,
+          t = u * T,
+          [x, y] = C.px(p.x + q.dx * u, p.y + (q.dy + off) * u),
+          X = Math.round(x),
+          Y = Math.round(y - 5 - lift(h * t - 10 * t * t, up) * C.z);
+        g.fillStyle(0x14121c)
+          .fillRect(X - 1 - big, Y - 1 - big, 2 + big * 2, 2 + big * 2)
+          .fillStyle(good ? 0xffd83a : 0xffffff)
+          .fillRect(X - big, Y - big, big * 2, big * 2);
+      }
+      for (const [w, c] of [
+        [6, 0x14121c],
+        [3, good ? 0xffd83a : 0xffffff]
+      ])
+        sh.lineStyle(w, c, 1).strokeEllipse(ex, ey, 30, 14);
     }
     // the high ball: a ring closes on the spot where it lands. Inside the green band it is time to press CATCH
     if (m.cat && m.phase === 'live' && b.mode === 'air') {

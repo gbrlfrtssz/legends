@@ -106,7 +106,9 @@ body.aim #b1,body.aim #b2,body.aim #b4,body.aim #who{opacity:.12}
 .left #fgx{left:auto;right:12px}
 body.goal #pads,body.goal #stk,body.goal #who{display:none}
 #nm{flex:1;min-width:0;overflow:hidden}
-body.offer #b3{visibility:hidden!important}
+body.offer:not(.last6) #b3{visibility:hidden!important}
+body.last6.offer #fgb{bottom:226px}
+body.punt #stk{display:block}
 #who div b{color:#FFD83A;font-weight:700}
 #who u{display:block;height:7px;background:#4A4860;text-decoration:none}
 #who u i{display:block;height:7px;background:#5BD66B}
@@ -421,7 +423,7 @@ to{transform:none}}
 body.low #ban{top:272px}
 body.low #sub{top:238px}
 #opts.over{display:block;z-index:30}
-body.cat #b1{visibility:hidden}
+body.cat #b1,body.cat #b2,body.cat #b3{visibility:hidden!important}
 body.cat #b4{font-size:12px;background:#fff}
 body.cat #b4.now{background:#36C95A;transform:scale(1.07)}
 #rep{display:none;position:absolute;inset:0;z-index:12;background:none;border:0;padding:0;cursor:pointer;color:#fff}

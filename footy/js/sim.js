@@ -41,7 +41,7 @@ window.FL = window.FL || {};
       read: 1.5,
       tac: 0.1,
       own: 0.58,
-      barge: 0.5
+      barge: 0.9
     },
     Hard: {
       wind: 1.25,
@@ -56,10 +56,15 @@ window.FL = window.FL || {};
       read: 1.7,
       tac: 0.14,
       own: 0.72,
-      barge: 0.75
+      barge: 1
     }
   };
-  const OWN = { two: 0.3, three: 0.3, line: 0.95, slide: 3, up: 5.6 }; // how the team without a level set defends: the person's own men
+  // how the team without a level set defends: the person's own men. The higher the level, the more room the computer finds
+  const OWNS = {
+    Easy: { two: 0.3, three: 0.3, line: 0.95, slide: 3, up: 5.6 },
+    Normal: { two: 0.45, three: 0.4, line: 0.9, slide: 3.8, up: 6.2 },
+    Hard: { two: 0.48, three: 0.42, line: 0.89, slide: 4, up: 6.3 }
+  };
   const GOALLINE = { hit: 0.04, trick: 0, line: 0.06, read: 0.5, pack: 0.1, slide: 1.2, barge: 0.42, start: 0.38 }; // on their own line men tackle harder, are fooled less and come up faster
   // how soon a defence reads a pass (share of its flight): the same rule for both teams
   const REACT = { Easy: 0.62, Normal: 0.5, Hard: 0.4 };
@@ -74,7 +79,7 @@ window.FL = window.FL || {};
   // how much of a tackle is left when the runner fends or steps: 1 would be a move that does nothing. gap: what ten points between
   // the runner (strength or agility) and the tackler (mostly tackling) are worth. fast: running flat out makes it harder to change
   // direction. own, other: evens out what the level already gives the computer (tac in DIFF), for your runners and for theirs. timed: a tackle the person playing times himself, from the front.
-  const EVADE = { fend: 0.84, step: 0.78, gap: 0.09, fast: 0.02, timed: 0.06, min: 0.6, max: 0.96, slow: 0.24, down: 1.25, own: -0.12, other: 0.08 };
+  const EVADE = { fend: 0.84, step: 0.78, gap: 0.09, fast: 0.02, timed: 0.06, min: 0.6, max: 0.96, slow: 0.24, down: 1.25, own: -0.12, other: { Easy: 0.08, Normal: -0.02, Hard: -0.05 } };
   // big men: under this speed rating every point costs less, so a prop is clearly slower but not out of the game in open space
   const BIG = { from: 74, keep: 0.72 };
   // contact: what ten kilos between the two men are worth in a tackle, and what ten points of agility are worth against a step
@@ -103,6 +108,19 @@ window.FL = window.FL || {};
     most: { Easy: 1, Normal: 2, Hard: 2 },
     close: 3.8
   };
+  // the kick on the last tackle: the kicker stands back meters behind the ball. more: extra range, wide: how far the aim swings
+  // from side to side in metres, win: how near the middle counts, long, ok: seconds the man has, and how often the computer hits it right
+  const PUNT = { back: 8, more: 1.12, wide: 7, sp: 3.1, ok: 0.74, up: 1.38, hang: 0.32 };
+  // two men under the same high ball. win: how much of the window to press CATCH is left. The rest is how often the kicking side
+  // gets the ball back: ai (nobody presses), hit and miss (your man presses, chasing), held and lost (your man presses, receiving)
+  const FIGHT = { near: 2.6, win: 0.62, ai: 0.17, hit: 0.42, miss: 0.04, held: 0.06, lost: 0.5, spill: 0.05, ko: 1.25, koDrop: 0.03 };
+  // how the computer runs with the ball. look: how often he reads the space ahead properly, step: moves before the contact, a second
+  const RUN = { Easy: { look: 0.15, step: 0.3 }, Normal: { look: 0.85, step: 2.2 }, Hard: { look: 1, step: 3 } };
+  // how hard the computer's side is to beat, in rating points for skill only (never speed or size): base for two equal sides, then
+  // gap for every point your side is rated above it (over) or below it (under). min, max: the limits
+  const TOUGH = { Easy: { base: 2, over: 1, under: 0.8, max: 9 }, Normal: { base: 4, over: 2.1, under: 1.2, max: 18 }, Hard: { base: 7, over: 2.1, under: 1.2, max: 20 } };
+  const SOLO_TOUGH = 6; // Player Career: eight of the nine men play by themselves, so the other side gets this much less
+  const SKILL = { tac: 1, def: 1, awa: 1, han: 1, pas: 1, agi: 1 };
   const LAST = { hold: 25, speed: 1.08, tackle: 0.12, floor: 0.72 };
   const GAS = { free: 2.9, kg: 0.95, fade: 0.032, most: 0.17, burn: 3, rest: 1.6 };
   // one on one nothing is certain: the surest tackle still fails now and then, the worst one sometimes works.
@@ -161,6 +179,12 @@ window.FL = window.FL || {};
       this.ctl = -1;
       this.last = null;
       this.stat = [0, 1].map(() => ({ tries: 0, conv: 0, metres: 0, tackles: 0, breaks: 0, errors: 0, fg: 0, time: 0 }));
+      {
+        const T = TOUGH[difficulty],
+          avg = (l) => l.reduce((a, d) => a + d.ovr, 0) / l.length,
+          gap = avg(squads[0]) - avg(squads[1]);
+        this.tough = human ? cl(T.base + gap * (gap > 0 ? T.over : T.under), -5, T.max) - (lock === undefined ? 0 : SOLO_TOUGH) : 0;
+      }
       this.p = [];
       squads.forEach((nine, t) =>
         nine.forEach((d, i) =>
@@ -221,7 +245,7 @@ window.FL = window.FL || {};
     att(p, k) {
       const tight = this.big || this.golden || (this.half === 2 && this.clock < 30 && Math.abs(this.score[0] - this.score[1]) <= 6),
         tr = p.d.trait;
-      return (p.d.a[k] + this.body(p)[k]) * (1 + p.form * 0.006) + (this.fire[p.t] > 0 ? 5 : 0) + (tight ? (tr === 'clutch' ? 4 : tr === 'nervy' ? -3 : 0) : 0);
+      return (p.d.a[k] + this.body(p)[k] + (p.t === 1 && SKILL[k] ? this.tough : 0)) * (1 + p.form * 0.006) + (this.fire[p.t] > 0 ? 5 : 0) + (tight ? (tr === 'clutch' ? 4 : tr === 'nervy' ? -3 : 0) : 0);
     }
     // position and size, in rating points (FL.physique); worked out again when a substitute takes the place
     body(p) {
@@ -405,12 +429,16 @@ window.FL = window.FL || {};
           kx: 50,
           by: null,
           bounced: 0,
+          kind: '',
+          punt: 0,
+          fought: 0,
           ko: 1,
           up: this.tall(D, T)
         });
         this.team(t).forEach((p) => (p.off = 0));
         this.phase = 'live';
         this.landing();
+        if (t === 1) this.underIt(kk);
       });
     }
     landing() {
@@ -461,10 +489,12 @@ window.FL = window.FL || {};
       this.setLanes(t, [p, this.dh]);
       this.setLanes(1 - t, []);
       if (t === 1) this.pick();
-      this.fgSet = this.fgAim = null;
+      this.fgSet = this.fgAim = this.pAim = null;
       this.fgo = this.goalOffer(t);
+      this.pto = this.tk === 6 ? this.puntOffer(t) : null;
       if (this.fgo && !(this.human && t === 0 && this.lock === undefined) && this.wantGoal(t)) this.fgSet = this.fgo;
-      this.wait('ptb', this.fgSet ? 1.7 : this.fgo && this.human && t === 0 && this.lock === undefined ? 1.45 : 0.95, () => {
+      if (!this.fgSet && this.pto && !(this.human && t === 0 && this.lock === undefined) && (this.fx(t, x) < 86 || this.r() < 0.45)) this.fgSet = this.pto;
+      this.wait('ptb', this.fgSet ? 1.7 : (this.fgo || this.pto) && this.human && t === 0 && this.lock === undefined ? 1.45 : 0.95, () => {
         for (const q of this.p) if (q.st === 'ptb') q.st = 'up';
         this.dh.st = 'up';
         this.give(this.dh);
@@ -657,19 +687,19 @@ window.FL = window.FL || {};
     // open play has two kicks: a grubber along the ground, and a high ball that hangs while everybody runs under it
     // the height on screen is drawn taller than the flight time alone would give (up), so the ball soars without giving everybody time to get under it
     tall(D, T) {
-      return (17 + D * 0.19) / ((G * T * T) / 8);
+      return ((17 + D * 0.19) * PUNT.up) / ((G * T * T) / 8);
     }
     hang(p, D) {
-      return 1.55 + D / 36 + (this.att(p, 'kic') - 75) / 110;
+      return 1.55 + PUNT.hang + D / 36 + (this.att(p, 'kic') - 75) / 110;
     }
-    kick(p, power, ay = 0, kind, len) {
+    kick(p, power, ay = 0, kind, len, aimed) {
       const b = this.ball,
         d = this.dir(p.t),
         k = this.att(p, 'kic');
       kind = kind || (power < 0.28 ? 'grub' : 'bomb');
       p.anim = 'kick';
       p.animT = 0.4;
-      Object.assign(b, { c: null, mode: 'air', x: p.x + d, y: p.y, kt: p.t, kx: p.x, by: p, bounced: 0, ko: 0, kind, at: this.t });
+      Object.assign(b, { c: null, mode: 'air', x: p.x + d, y: p.y, kt: p.t, kx: p.x, by: p, bounced: 0, ko: 0, kind, at: this.t, punt: 0, fought: 0 });
       const err = (this.r() - 0.5) * (100 - k) * 0.09;
       if (kind === 'grub') {
         const v = 17 + power * 14;
@@ -693,7 +723,7 @@ window.FL = window.FL || {};
       this.ev('kick', { big: power > 0.5 ? 1 : 0 });
       this.landing();
       if (p.t === 0) this.take(p.id);
-      else this.underIt(p);
+      if (kind !== 'grub' && !aimed) this.underIt(p);
     }
     // hold KICK: the stick moves a landing target, letting go kicks there. Time slows while aiming, for a limited time per run.
     aimRange(p) {
@@ -701,7 +731,7 @@ window.FL = window.FL || {};
     }
     aiming(dt, inp) {
       const p = this.p[this.ctl];
-      if (!inp.aim || this.phase !== 'live' || !p || this.ball.c !== p || p.st !== 'up') {
+      if (!inp.aim || this.phase !== 'live' || !p || this.ball.c !== p || p.st !== 'up' || this.fgSet) {
         if (!inp.kick) this.aim = null;
         return;
       }
@@ -724,13 +754,14 @@ window.FL = window.FL || {};
         k = this.att(p, 'kic'),
         { T, h, up } = this.arc(p, a),
         e = () => (this.r() - 0.5) * (100 - k) * 0.13;
-      this.kick(p, 0.8, 0, 'bomb');
+      this.kick(p, 0.8, 0, 'bomb', 0, true);
       b.vx = (a.dx - 1 + e()) / T;
       b.vy = (a.dy + e()) / T;
       b.vz = h;
       b.up = up;
       this.landing();
       this.take(p.id);
+      this.underIt(p);
     }
     // ---- catching a high ball. The man nearest to where it comes down runs under it by himself; the player only has to press CATCH in time.
     // win = seconds before it arrives that count as on time: shorter against a good kicker, longer with good hands
@@ -738,24 +769,31 @@ window.FL = window.FL || {};
       const b = this.ball;
       this.cat = null;
       if (!this.human || b.kind === 'grub' || b.lx === undefined) return;
-      const o = 1 - k.t,
-        p = this.near(o, b.lx, b.ly, (q) => q.st === 'up');
-      if (!p || (this.lock !== undefined && p.id !== this.lock)) return;
+      const chase = k.t === 0, // your own kick: the nearest man who is onside goes after it
+        T = (b.vz + Math.sqrt(b.vz * b.vz + 2 * G * b.z)) / G,
+        p = this.near(0, b.lx, b.ly, (q) => q.st === 'up' && (!chase || (q !== k && q.off <= 0)));
+      if (!p || (chase && Math.hypot(p.x - b.lx, p.y - b.ly) > this.speed(p) * 1.2 * T + 1)) return;
+      if ((this.lock !== undefined && p.id !== this.lock)) return;
       this.cat = {
         p,
-        win: cl(
+        chase,
+        fight: false,
+        win: 0,
+        base: cl(
           (0.42 - (this.att(k, 'kic') - 60) * 0.0042 + (this.att(p, 'han') - 80) * 0.0012) *
             { Easy: 1.3, Normal: 1, Hard: 0.82 }[this.level] *
-            (this.wet ? 0.92 : 1),
+            (this.wet ? 0.92 : 1) *
+            (b.ko ? FIGHT.ko : 1),
           0.18,
-          0.55
+          0.6
         ),
         left: 9,
         done: 0,
         ok: false
       };
+      this.cat.win = this.cat.base;
       this.take(p.id);
-      this.ev('under', { p });
+      this.ev('under', { p, chase });
     }
     tryCatch() {
       const q = this.cat;
@@ -777,6 +815,12 @@ window.FL = window.FL || {};
         dist = this.inRange(t);
       if (!k || !dist) return null;
       return { k, dist, pts: dist > 40 ? 2 : 1, x: b.x - this.dir(t) * 9, y: cl(y + (y > MID ? -3 : 3), 3, WID - 3) };
+    }
+    puntOffer(t) {
+      const b = this.ball,
+        k = this.kicker(t, [this.pt, this.dh]),
+        y = cl(b.y, 5, WID - 5);
+      return k ? { punt: 1, k, pts: 0, dist: 0, x: this.wx(t, Math.max(-5, this.fx(t, b.x) - PUNT.back)), y: cl(y + (y > MID ? -4 : 4), 3, WID - 3) } : null;
     }
     wantGoal(t) {
       const g = this.fgo,
@@ -831,6 +875,7 @@ window.FL = window.FL || {};
         }
         return;
       }
+      if (g.punt) return this.puntAim(dt, inp, p);
       const kic = this.att(p, 'kic'),
         me = this.human && p.t === 0 && (this.lock === undefined || this.lock === p.id);
       if (!this.fgAim)
@@ -852,6 +897,48 @@ window.FL = window.FL || {};
         this.fgSet = null;
         this.fieldGoal(p, { ok, pts: g.pts, a: f.a, win: f.win });
       }
+    }
+    // the aim swings from side to side over the target; the stick moves the target. A tap in the middle puts the ball right there
+    puntAim(dt, inp, p) {
+      const kic = this.att(p, 'kic'),
+        f = this.fx(p.t, p.x),
+        R = this.aimRange(p) * PUNT.more,
+        me = this.mine(p);
+      if (!this.pAim) {
+        const far = me ? cl(95 - f, 14, R) : cl(88 + this.r() * 15 - f, 12, R),
+          side = this.r() < 0.5 ? 6 + this.r() * 6 : WID - 6 - this.r() * 6;
+        this.pAim = { me, t: this.r() * 2, a: 0, held: 0, dx: far, dy: me ? 0 : side - p.y, win: cl(0.4 + (kic - 82) / 130, 0.22, 0.55), need: 0.35 + this.r() * 0.35 };
+      }
+      const g = this.pAim;
+      g.t += dt;
+      g.held += dt;
+      g.a = Math.sin(g.t * PUNT.sp);
+      if (me) {
+        g.dx = cl(g.dx + (inp.mx || 0) * 30 * dt, 10, Math.min(R, LEN + GOAL - 1 - f));
+        g.dy = cl(p.y + g.dy + (inp.my || 0) * 34 * dt, 2, WID - 2) - p.y;
+      }
+      if (me ? inp.kick || inp.tap || inp.special || inp.fg || g.held > 3 : g.held > g.need) {
+        const ok = me ? Math.abs(g.a) < g.win : this.r() < PUNT.ok + (kic - 82) / 120,
+          miss = ok ? 0 : (me ? Math.sign(g.a) : this.r() < 0.5 ? -1 : 1) * (4 + this.r() * 5);
+        this.pAim = this.fgSet = null;
+        p.kt0 = this.t;
+        this.punt(p, { dx: g.dx * (ok ? 1 : 0.86), dy: g.dy + miss }, ok);
+      }
+    }
+    punt(p, a, ok) {
+      const b = this.ball,
+        d = this.dir(p.t),
+        f = this.fx(p.t, p.x),
+        T = this.hang(p, a.dx) * (ok ? 1.06 : 0.9);
+      this.kick(p, 0.8, 0, 'bomb', 0, true);
+      b.vx = (d * (a.dx - 1)) / T;
+      b.vy = a.dy / T;
+      b.vz = (G * T) / 2;
+      b.up = this.tall(a.dx, T);
+      b.punt = 1;
+      this.team(p.t).forEach((q) => (q.off = this.fx(p.t, q.x) > f + PUNT.back + 2 ? 1.6 : 0)); // the line ran up from behind the ball: onside
+      this.landing();
+      this.underIt(p);
     }
     fieldGoalOK(p) {
       return !!p && this.fx(p.t, p.x) > 58 && this.fx(p.t, p.x) < 97 && Math.abs(p.y - MID) < 15;
@@ -920,7 +1007,7 @@ window.FL = window.FL || {};
         fast = cl(Math.hypot(c.vx, c.vy) - 8, 0, 4) * EVADE.fast,
         timed = this.human && d.id === this.ctl && kind !== 'wrap' && (d.x - c.x) * this.dir(c.t) > 0 ? EVADE.timed : 0,
         feet = fend ? 0 : cl((this.att(c, 'agi') - this.att(d, 'agi')) / 10, -2, 3) * MASS.feet, // heavy feet are easier to step around
-        lvl = !this.human ? 0 : c.t === 0 ? EVADE.own : EVADE.other;
+        lvl = !this.human ? 0 : c.t === 0 ? EVADE.own : EVADE.other[this.level];
       return cl((fend ? EVADE.fend : EVADE.step) - ((run - stop) / 10) * EVADE.gap - feet + fast + timed + lvl, EVADE.min, EVADE.max);
     }
     tackle(d, c, kind) {
@@ -1273,7 +1360,7 @@ window.FL = window.FL || {};
       this.order = side ? { side, long: inp.up === 2 || inp.down === 2 } : null;
       if (this.human) this.aiming(dt, inp);
       this.goalAim(dt, inp);
-      if (this.fgAim && this.fgAim.me && this.fgAim.held < 3) dt *= 0.5;
+      if ((this.fgAim && this.fgAim.me && this.fgAim.held < 3) || (this.pAim && this.pAim.me)) dt *= 0.5;
       if (this.slow > 0) {
         this.slow -= dt;
         dt *= 0.35;
@@ -1536,8 +1623,31 @@ window.FL = window.FL || {};
       }
       if (f > LEN + GOAL) return this.turnover(o, this.wx(o, 20), MID, '20M RESTART');
       if (f < -GOAL) return this.dropout(t);
-      const q = this.cat;
-      if (q) {
+      const q = this.cat,
+        rival = (t, r) => this.near(t, b.lx, b.ly, (p) => p.st === 'up' && !(t === b.kt && p.off > 0) && Math.hypot(p.x - b.lx, p.y - b.ly) < r);
+      if (q && !q.done) {
+        // another man is getting there too: less time to press
+        q.fight = !b.ko && !!rival(1 - q.p.t, 5);
+        q.win = q.base * (q.fight ? FIGHT.win : 1);
+      }
+      if (!b.ko && b.kind === 'bomb' && !b.bounced && !b.fought && b.vz < 0 && b.z < 1.75) {
+        const C = rival(t, FIGHT.near),
+          R = rival(o, FIGHT.near);
+        if (C) {
+          b.fought = 1;
+          this.cat = null;
+          const mine = q && (q.p === C || q.p === R) ? q : null,
+            e = (this.att(C, 'han') * 0.5 + this.att(C, 'agi') * 0.5 - (R ? this.att(R, 'han') * 0.5 + this.att(R, 'awa') * 0.5 : 60)) / 130 + (R ? ((C.d.look.cm || 185) - (R.d.look.cm || 185)) / 200 : 0),
+            base = !R ? (mine ? (mine.ok ? 0.97 : 0.25) : 0.75) : mine ? (mine.chase ? (mine.ok ? FIGHT.hit : FIGHT.miss) : mine.ok ? FIGHT.held : FIGHT.lost) : FIGHT.ai,
+            won = this.r() < cl(base + (R && base > 0.1 ? cl(e, -0.12, 0.12) : 0), 0.02, 0.97);
+          this.ev('fight', { t, won, p: won ? C : R || C });
+          if (mine) this.ev('catchend', { ok: mine.p === C ? won : !won && mine.ok, p: mine.p });
+          if (won) return this.claim(C);
+          if (R) return (mine && !mine.chase && !mine.ok) || (!(mine && !mine.chase) && this.r() < FIGHT.spill) ? this.spill(R) : this.claim(R);
+        }
+      }
+      if (this.cat && this.cat.chase && !b.bounced && b.z < 1.7 && b.vz < 0) this.cat = null;
+      if (q && this.cat) {
         if (b.bounced || q.p.st !== 'up') this.cat = null;
         else {
           q.left = (b.vz + Math.sqrt(Math.max(0, b.vz * b.vz + 2 * G * (b.z - 1.5)))) / G;
@@ -1564,13 +1674,14 @@ window.FL = window.FL || {};
           if (Math.hypot(p.x - b.x, p.y - b.y) < (b.bounced ? 1.25 : 1.45)) {
             const press = this.team(1 - p.t).some((q) => q.st === 'up' && Math.hypot(q.x - p.x, q.y - p.y) < 2.2);
             if (
-              !b.ko &&
+              (b.ko ? p.t === 1 && this.human && this.r() < FIGHT.koDrop : true) &&
+              (b.ko ||
               this.r() <
                 0.015 +
                   (100 - this.att(p, 'han')) / 800 +
                   (press ? 0.04 : 0) +
                   this.wet * 0.01 +
-                  (b.kind === 'bomb' && !b.bounced && b.by && p.t !== t ? Math.max(0, this.att(b.by, 'kic') - 60) / 380 : 0)
+                  (b.kind === 'bomb' && !b.bounced && b.by && p.t !== t ? Math.max(0, this.att(b.by, 'kic') - 60) / 380 : 0))
             )
               return this.spill(p);
             return this.claim(p);
@@ -1646,7 +1757,11 @@ window.FL = window.FL || {};
     // ---- the person playing
     user(dt, i) {
       if (this.phase === 'ptb' && this.poss === 0 && this.lock === undefined) {
-        if (this.fgSet) {
+        if (!this.fgSet && this.pto && i.kick) {
+          this.fgSet = this.pto;
+          this.timer = 2.1;
+          this.ev('getready');
+        } else if (this.fgSet) {
           if (i.cancel) {
             this.fgSet = null;
             this.timer = Math.min(this.timer, 0.3);
@@ -1841,7 +1956,7 @@ window.FL = window.FL || {};
             .sort((p, q) => Math.hypot(p.x - gx, p.y - gy) - Math.hypot(q.x - gx, q.y - gy));
           const high = (b.ko || b.kind === 'bomb') && !b.bounced;
           s.forEach((p, k) => {
-            p.sf = high && b.ko && t === b.kt ? 0.8 : 1;
+            p.sf = high && b.ko && t === b.kt ? 0.8 : high && !b.ko && t === b.kt ? 1.12 : 1;
             if (high && k) {
               const back = t === b.kt ? 7 + (k > 2 ? 2 : 0) : 5 + k * 1.4;
               p.sf = t === b.kt ? 0.78 : 0.8;
@@ -1919,7 +2034,7 @@ window.FL = window.FL || {};
         late = this.liveT < 0.3 * (1 - z),
         hold = this.fresh(c),
         kept = b.c ? this.t - c.got + (this.backs && c.backed === c.got ? BACK.shut : 0) : 0,
-        Q0 = this.human && D === 1 ? this.diff : OWN,
+        Q0 = this.human && D === 1 ? this.diff : OWNS[this.human && this.lock === undefined ? this.level : 'Easy'],
         Q = z
           ? {
               ...Q0,
@@ -2175,12 +2290,14 @@ window.FL = window.FL || {};
         p.ai = 0.16;
         let best = -99,
           ang = 0;
+        const see = A === 1 && this.human && this.r() < RUN[this.level].look;
         for (const a of [-1.1, -0.7, -0.35, 0, 0.35, 0.7, 1.1]) {
           const nx = p.x + d * Math.cos(a) * 4.5,
             ny = p.y + Math.sin(a) * 4.5;
           if (ny < 1 || ny > WID - 1) continue;
           let s = Math.cos(a) * 3.2 + this.r() * 0.7;
-          for (const e of foes) {
+          if (see) s = this.room(p, a, foes) + this.r() * 0.5;
+          for (const e of see ? [] : foes) {
             const dd = Math.hypot(e.x + e.vx * 0.25 - nx, e.y + e.vy * 0.25 - ny);
             if (dd < 5) s -= (5 - dd) * 0.75 * (this.human && A === 1 ? this.diff.read : 1);
           }
@@ -2191,15 +2308,40 @@ window.FL = window.FL || {};
         }
         p.ang = ang;
       }
+      // he moves before the contact, away from the man in front
+      if (A === 1 && this.human && !isDH && front < 2.6 && front > 1.3 && p.cd <= 0 && (p.tricks || 0) < 2 && this.r() < dt * RUN[this.level].step) {
+        const e = foes.reduce((m, q) => (Math.hypot(q.x - p.x, q.y - p.y) < Math.hypot(m.x - p.x, m.y - p.y) ? q : m)),
+          strong = this.att(p, 'str') > this.att(p, 'agi') + 4;
+        this.special(p, strong ? 0 : (p.y < 3 ? 1 : p.y > WID - 3 ? -1 : Math.sign(p.y - e.y) || 1));
+      }
       p.tx = p.x + d * Math.cos(p.ang || 0) * 6;
       p.ty = cl(p.y + Math.sin(p.ang || 0) * 6, 0.8, WID - 0.8);
       if (f > 92) p.ty = p.y;
+    }
+    // metres he can run at this angle before somebody gets to him
+    room(p, a, foes) {
+      const v = this.speed(p),
+        vx = this.dir(p.t) * Math.cos(a) * v,
+        vy = Math.sin(a) * v;
+      let free = 2.2;
+      for (const e of foes) {
+        const ev = this.speed(e) * 0.95;
+        for (let t = 0.1; t < free; t += 0.15) {
+          const y = p.y + vy * t;
+          if (y < 1 || y > WID - 1 || Math.hypot(p.x + vx * t - e.x - e.vx * 0.12, y - e.y - e.vy * 0.12) < ev * Math.max(0, t - 0.12) + 1.2) {
+            free = t;
+            break;
+          }
+        }
+      }
+      return free * Math.cos(a) * v;
     }
     best() {
       return this.p.slice().sort((a, b) => FL.points(b) - FL.points(a))[0];
     }
   }
   FL.points = (p) => p.s.tr * 14 + p.s.lb * 5 + p.s.tk * 1.4 + p.s.m * 0.12 - p.s.er * 4;
+  FL.SWING = PUNT.wide;
   FL.Match = Match;
   FL.FIELD = { LEN, WID, GOAL, MID };
 })();

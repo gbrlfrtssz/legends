@@ -591,7 +591,7 @@ FL.ui = (() => {
         msg(`${e.p.d.last.toUpperCase()} IS BACK ON`, 1.6);
         break;
       case 'under':
-        msg(`HIGH BALL! ${e.p.d.last.toUpperCase()} IS UNDER IT`, 1.6);
+        msg(e.chase ? `CHASE IT, ${e.p.d.last.toUpperCase()}!` : `HIGH BALL! ${e.p.d.last.toUpperCase()} IS UNDER IT`, 1.6);
         break;
       case 'catchtry':
         if (!e.ok) msg('TOO EARLY!', 1.2);
@@ -603,7 +603,7 @@ FL.ui = (() => {
         msg(e.text);
         break;
       case 'last':
-        msg(e.t ? 'THEIR LAST TACKLE' : 'LAST TACKLE: HOLD KICK', 1.4);
+        msg(e.t ? 'THEIR LAST TACKLE' : 'LAST TACKLE: TAP KICK', 1.4);
         break;
       case 'intercept':
         msg('INTERCEPT!');
@@ -648,11 +648,12 @@ FL.ui = (() => {
         );
       })
       .join('')}` + `</svg>`;
-  let gm = '';
+  let gm = '',
+    lastT = '';
   const goalHud = (M) => {
     const mine = M.poss === 0 && M.lock === undefined,
       s =
-        M.fgAim && M.fgAim.me
+        (M.fgAim && M.fgAim.me) || (M.pAim && M.pAim.me)
           ? 'aim'
           : mine && M.fgSet
             ? M.phase === 'ptb'
@@ -661,8 +662,15 @@ FL.ui = (() => {
             : mine && M.phase === 'ptb' && M.fgo
               ? 'offer'
               : '',
-      g = M.fgSet || M.fgo,
-      b = $('#fgb');
+      g = M.pAim && M.pAim.me ? { punt: 1 } : M.fgSet || M.fgo,
+      b = $('#fgb'),
+      six = mine && M.phase === 'ptb' && M.pto && !M.fgSet ? '1' : '';
+    if (six !== lastT) {
+      // the last tackle: KICK sends the ball back to the kicker
+      lastT = six;
+      document.body.classList.toggle('last6', !!six);
+      $('#b3').classList.toggle('now', !!six);
+    }
     if (s !== gm) {
       gm = s;
       b.className =
@@ -673,18 +681,19 @@ FL.ui = (() => {
         (g && g.pts === 2 && s !== 'aim' ? ' two' : '');
       $('#fgx').classList.toggle('on', s === 'set');
       document.body.classList.toggle('offer', s === 'offer');
+      document.body.classList.toggle('punt', !!(g && g.punt && s && s !== 'set'));
       document.body.classList.toggle('goal', s === 'set' || s === 'aim' || s === 'wait');
       if (g && s) {
         b.querySelector('span').textContent = s === 'offer' ? `${g.pts} PT` : s === 'set' ? 'PASS BACK' : 'KICK';
         b.querySelector('small').textContent =
-          s === 'offer' ? `GOAL FROM ${g.dist} M` : s === 'set' ? `${g.pts} PT FROM ${g.dist} M` : `${g.pts} PT`;
+          g.punt ? 'HIGH KICK' : s === 'offer' ? `GOAL FROM ${g.dist} M` : s === 'set' ? `${g.pts} PT FROM ${g.dist} M` : `${g.pts} PT`;
       }
-      if (s === 'aim') msg('TAP BETWEEN THE POSTS', 3);
+      if (s === 'aim') msg(g.punt ? 'MOVE THE TARGET, KICK ON GREEN' : 'TAP BETWEEN THE POSTS', 3);
       if (s === 'set') msg(`${g.k.d.num} ${g.k.d.last.toUpperCase()} TO KICK`, 1.6);
     }
     if (s === 'offer' || s === 'set')
       b.querySelector('i').style.width = Math.max(0, Math.min(100, (M.timer / (s === 'set' ? 2.3 : 1.45)) * 100)) + '%';
-    else if (s === 'aim') b.querySelector('i').style.width = Math.max(0, 100 - M.fgAim.held * 33) + '%';
+    else if (s === 'aim') b.querySelector('i').style.width = Math.max(0, 100 - (M.fgAim || M.pAim).held * 33) + '%';
   };
   ui.hud = (M, V) => {
     const now = performance.now(),
@@ -872,6 +881,9 @@ FL.ui = (() => {
       quick = !cfg.onEnd;
     if (quick) {
       S.rec[r]++;
+      const ov = (q) => Math.round(FL.avg(q.nine, (d) => d.ovr) * 10) / 10;
+      // the last 60 results with both ratings, to check the level against real matches
+      S.log = [...(S.log || []), { v: '1.7', l: m.level, h: parseInt(S.opt.half), o: [ov(cfg.home), ov(cfg.away)], s: [a, b] }].slice(-60);
       S.write();
     }
     const h = cfg.home,

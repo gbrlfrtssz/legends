@@ -74,7 +74,7 @@ document.body.insertAdjacentHTML(
 </g></g>
 </svg>
 <div style="position:absolute;left:28px;top:20px"><h1 style="font-size:41px;line-height:.9;` +
-    `letter-spacing:-.5px">FOOTY<br>LEGENDS</h1><div style="font-size:19px;font-weight:700;margin-top:5px">Rugby league arcade · v1.6</div>
+    `letter-spacing:-.5px">FOOTY<br>LEGENDS</h1><div style="font-size:19px;font-weight:700;margin-top:5px">Rugby league arcade · v1.7</div>
 <nav aria-label="Main menu"><button class="item sel" data-go="teams"><i>01</i>QUICK MATCH</button>` +
     `<button class="item" data-career="team"><i>02</i>TEAM CAREER</button><button class="item" data-career="player"><i>03</i>PLAYER ` +
     `CAREER</button><button class="item" data-origin="1"><i>04</i>STATE OF ORIGIN</button><button class="item" ` +
@@ -146,11 +146,12 @@ document.body.insertAdjacentHTML(
     `<p>You run by yourself. Stick up or down steers, forward sprints. Tap PASS for the white arrow,` +
     ` hold for the yellow one. Tap FEND just before contact, or STEP with the stick up or down.</p></div><div><h3>Kicking</h3>` +
     `<p>Hold KICK for a high ball: move the target,` +
-    ` then let go. Tap it for a grubber. Kick on tackle 6 or you lose the ball. After a tackle near the posts,` +
+    ` then let go. Tap it for a grubber. On tackle 6 tap KICK before the ball is played: it goes back to the kicker.` +
+    ` Move the target and tap when the aim is on the green. After a tackle near the posts,` +
     ` 1 PT or 2 PT sets up a field goal.</p></div><div><h3>Without the ball</h3>` +
     `<p>Run at the red arrow. Tap TACKLE for a safe tackle, hold it for a BIG HIT: it can knock the ball loose,` +
     ` or go high and put him in the sin bin. Chasing from behind, tap it for an ANKLE TAP. SWAP changes player. Under a high ball,` +
-    ` press CATCH when the ring is in the green.</p></div><div><h3>Conversions</h3>` +
+    ` press CATCH when the ring is in the green: at the kick-off, and when you chase your own kick too. With a rival there the green gets smaller.</p></div><div><h3>Conversions</h3>` +
     `<p>Tap for direction, then tap for power past the white mark. Aim against the wind. Computer keys: WASD, Q, E, I, Space, O,` +
     ` X.</p></div></div><button class="cta" id="hgo">PLAY</button></div></div></section>
 <section class="scr" id="end"><div class="sc"><h1 id="eh"></h1><div class="num" id="en"></div></div><div id="stats"></div>` +
